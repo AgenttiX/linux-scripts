@@ -137,6 +137,8 @@ retry_until() {
 # For those familiar with Vim
 alias :q="exit"
 
+alias agx-ai="uv run --project ${HOME}/Git/agx-ai agx-ai"
+
 # Analyze the contents of a Docker image
 # https://github.com/wagoodman/dive
 alias dive="docker run -ti --rm  -v /var/run/docker.sock:/var/run/docker.sock docker.io/wagoodman/dive"
