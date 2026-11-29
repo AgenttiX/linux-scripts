@@ -394,7 +394,7 @@ else
 fi
 
 # Go
-if command -v adb &> /dev/null; then
+if command -v go &> /dev/null; then
     export PATH="${PATH}:$(go env GOPATH)/bin"
 fi
 
