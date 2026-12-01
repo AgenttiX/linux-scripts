@@ -6,7 +6,12 @@ if [ "${EUID}" -ne 0 ]; then
   exit 1
 fi
 
-VERSION="2604"
+if lshw -C display | grep "GeForce MX150"; then
+  VERSION="2404"
+else
+  VERSION="2604"
+fi
+
 for i in "$@"; do
   case $i in
     -v=*|--version=*)
