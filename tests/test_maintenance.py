@@ -28,6 +28,21 @@ class BleachbitTestCase(unittest.TestCase):
                 *bleachbit.BLEACHBIT_ROOT, *bleachbit.BLEACHBIT_THUNDERBIRD):
             assert feature in command
 
+    def test_command_filters_unavailable(self) -> None:
+        """Check that the options missing from the installed BleachBit are skipped."""
+        available = {"firefox.cache", "openofficeorg.cache", "system.tmp"}
+        with mock.patch.object(bleachbit, "BLEACHBIT_FEATURES", [
+                "firefox.cache", "firefox.vacuum", "libreoffice.*", "openofficeorg.*", "system.tmp"]):
+            command = bleachbit.bleachbit_command(
+                deep=False, firefox=False, thunderbird=False, root=False, available=available)
+        assert command == ["bleachbit", "--clean", "firefox.cache", "openofficeorg.*", "system.tmp"]
+
+    def test_available_options(self) -> None:
+        """Check that the cleaner list of BleachBit is parsed."""
+        result = mock.Mock(stdout="adobe_reader.cache\nopenofficeorg.recent_documents\n\n")
+        with mock.patch.object(bleachbit.sp, "run", return_value=result):
+            assert bleachbit.available_options() == {"adobe_reader.cache", "openofficeorg.recent_documents"}
+
 
 class CleanupTestCase(unittest.TestCase):
     """Tests for the cleanup steps."""

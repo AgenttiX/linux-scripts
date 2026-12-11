@@ -1,10 +1,15 @@
 """System cleaning with BleachBit."""
 
 import argparse
+from collections.abc import Collection
+import logging
 import os
 import shutil
+import subprocess as sp
 
 from utils.misc_utils import print_info, run_interactive
+
+logger: logging.Logger = logging.getLogger(__name__)
 
 BLEACHBIT_DEEP: list[str] = [
     "deepscan.backup",
@@ -136,6 +141,19 @@ BLEACHBIT_THUNDERBIRD: list[str] = [
 ]
 
 
+def available_options() -> set[str]:
+    """Get the cleaner options supported by the installed BleachBit.
+
+    The available cleaners differ between BleachBit versions.
+    For example, the ``libreoffice`` cleaner was merged into ``openofficeorg`` in BleachBit 5.0.
+
+    :return: options in the format ``cleaner.option``
+    :raises CalledProcessError: if listing the cleaners fails
+    """
+    result = sp.run(["bleachbit", "--list-cleaners"], capture_output=True, check=True, text=True)
+    return {line.strip() for line in result.stdout.splitlines() if "." in line}
+
+
 def bleachbit(deep: bool = False, firefox: bool = False, thunderbird: bool = False) -> None:
     """Clean the system with BleachBit.
 
@@ -153,8 +171,10 @@ def bleachbit(deep: bool = False, firefox: bool = False, thunderbird: bool = Fal
     print_info(f"Running BleachBit as {'root' if os.geteuid() == 0 else 'the current user'}")
     if deep:
         print_info("Using deep scan. This will take a while.")
+    command = bleachbit_command(
+        deep=deep, firefox=firefox, thunderbird=thunderbird, root=os.geteuid() == 0, available=available_options())
     # BleachBit does not work with run() for some reason.
-    run_interactive(bleachbit_command(deep=deep, firefox=firefox, thunderbird=thunderbird, root=os.geteuid() == 0))
+    run_interactive(command)
 
 
 def bleachbit_args(args: argparse.Namespace) -> None:
@@ -165,22 +185,47 @@ def bleachbit_args(args: argparse.Namespace) -> None:
     bleachbit(deep=args.deep, firefox=args.deep or args.firefox, thunderbird=args.deep or args.thunderbird)
 
 
-def bleachbit_command(deep: bool, firefox: bool, thunderbird: bool, root: bool) -> list[str]:
+def bleachbit_command(
+        deep: bool, firefox: bool, thunderbird: bool, root: bool,
+        available: Collection[str] | None = None) -> list[str]:
     """Create the BleachBit command.
 
     :param deep: whether to run the slow deep scan
     :param firefox: whether to clean all Firefox data
     :param thunderbird: whether to clean the Thunderbird cache and index
     :param root: whether to include the cleaners that require root privileges
+    :param available: options supported by the installed BleachBit, as given by :func:`available_options`.
+        The other options are skipped, as BleachBit fails on unknown cleaners.
+        If None, all options are included.
     :return: BleachBit command and its arguments
     """
-    command = ["bleachbit", "--clean", *BLEACHBIT_FEATURES]
+    options = list(BLEACHBIT_FEATURES)
     if deep:
-        command += BLEACHBIT_DEEP
+        options += BLEACHBIT_DEEP
     if firefox:
-        command += BLEACHBIT_FIREFOX
+        options += BLEACHBIT_FIREFOX
     if thunderbird:
-        command += BLEACHBIT_THUNDERBIRD
+        options += BLEACHBIT_THUNDERBIRD
     if root:
-        command += BLEACHBIT_ROOT
-    return command
+        options += BLEACHBIT_ROOT
+    if available is not None:
+        options = filter_options(options, available)
+    return ["bleachbit", "--clean", *options]
+
+
+def filter_options(options: list[str], available: Collection[str]) -> list[str]:
+    """Remove the options that the installed BleachBit does not support.
+
+    :param options: options in the format ``cleaner.option`` or ``cleaner.*``
+    :param available: options supported by the installed BleachBit
+    :return: supported options
+    """
+    cleaners = {option.split(".", 1)[0] for option in available}
+    supported = []
+    for option in options:
+        cleaner, name = option.split(".", 1)
+        if (cleaner in cleaners) if name == "*" else (option in available):
+            supported.append(option)
+        else:
+            logger.warning("Skipping BleachBit option not supported by the installed version: %s", option)
+    return supported
