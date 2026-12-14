@@ -39,7 +39,7 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
 - `pycharm`: PyCharm configs
 - `samba`: Scripts for configuring a Samba Active Directory domain member
 - `ssh`: SSH configs. `ssh/config.d/` is symlinked to `~/.ssh/config.d/`,
-  and `ssh/openssh10.conf` to `~/.ssh/openssh10.conf` on systems with OpenSSH 10.0 or newer.
+  and `ssh/openssh10.conf` and `ssh/openssh10-crypto.conf` to `~/.ssh/` on systems with OpenSSH 10.0 or newer.
 - `startup`: startup scripts. ` agx_startup.py` is run as root by `agx-startup.service`,
   and `agx-user-startup.sh` is run by `agx-user-startup.desktop` as the current user.
 - `sysinfo`: Prints the hardware and OS details needed for a performance testing report.

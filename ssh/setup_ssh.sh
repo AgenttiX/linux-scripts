@@ -57,13 +57,15 @@ else
 fi
 
 SSH_MAJOR_VERSION="$(ssh -V 2>&1 | sed -E 's/^OpenSSH_([0-9]+).*/\1/')"
-if [ "${SSH_MAJOR_VERSION}" -ge 10 ] 2> /dev/null; then
-  echo "Creating symlink to the configuration for OpenSSH 10.0 or newer."
-  ln -sfn "${SCRIPT_DIR}/openssh10.conf" "${SSH_DIR}/openssh10.conf"
-elif [ -L "${SSH_DIR}/openssh10.conf" ]; then
-  echo "Removing symlink to the configuration for OpenSSH 10.0 or newer, since this version does not support it."
-  rm "${SSH_DIR}/openssh10.conf"
-fi
+for OPENSSH10_CONF in "openssh10.conf" "openssh10-crypto.conf"; do
+  if [ "${SSH_MAJOR_VERSION}" -ge 10 ] 2> /dev/null; then
+    echo "Creating symlink to the configuration for OpenSSH 10.0 or newer: ${OPENSSH10_CONF}"
+    ln -sfn "${SCRIPT_DIR}/${OPENSSH10_CONF}" "${SSH_DIR}/${OPENSSH10_CONF}"
+  elif [ -L "${SSH_DIR}/${OPENSSH10_CONF}" ]; then
+    echo "Removing symlink to the configuration for OpenSSH 10.0 or newer, since this version does not support it: ${OPENSSH10_CONF}"
+    rm "${SSH_DIR}/${OPENSSH10_CONF}"
+  fi
+done
 
 echo "Creating the controlmasters directory."
 mkdir -p "${SSH_DIR}/controlmasters"
