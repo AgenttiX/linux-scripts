@@ -30,6 +30,7 @@ if command -v apt-key &> /dev/null; then
 fi
 
 if [ "${1}" = "--fix" ]; then
+  shift
   apt purge "${NVIDIA_PACKAGES[@]}"
   apt autoremove
 fi
@@ -45,7 +46,7 @@ if lshw -C display | grep "GeForce MX150"; then
   apt install nvidia-driver-pinning-580
   apt install --upgrade cuda-13-0 cuda-drivers-580 nvidia-container-toolkit
 else
-  apt install --upgrade cuda nvidia-container-toolkit  # libnvidia-egl-wayland1
+  apt install --upgrade cuda nvidia-container-toolkit nvidia-open # libnvidia-egl-wayland1
 fi
 apt autoremove
 
