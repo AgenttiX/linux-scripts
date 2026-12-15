@@ -4,6 +4,12 @@
 # Hyphens are probably better, since they're easier to write.
 # https://unix.stackexchange.com/a/168222/
 
+active-users() {
+  # List the users that have running processes (not including system users) in alphabetical order,
+  # with their CPU and RAM usage and process counts.
+  per-user-usage --non-system --sort-by-name
+}
+
 apt-rdepends-installed() {
   # Find installed apt packages which depend on argument(s)
   # From:
@@ -61,14 +67,25 @@ fix-kde-hard() {
 }
 
 per-user-usage() {
-  # Print the total CPU and RAM usage of the processes of each user.
+  # Print the total CPU and RAM usage and the number of processes of each user,
+  # sorted by the CPU usage.
   # Useful on shared servers with multiple users running processes over SSH.
-  {
-    printf "%-20s %8s %8s\n" "USER" "%CPU" "%MEM"
-    ps -eo user:20,%cpu,%mem --no-headers \
-      | awk '{ cpu[$1] += $2; mem[$1] += $3 } END { for (user in cpu) printf "%-20s %8.1f %8.1f\n", user, cpu[user], mem[user] }' \
-      | sort -k2 -rn
-  }
+  # Usage: per-user-usage [--non-system] [--sort-by-name]
+  #   --non-system: only the users with a UID of 1000 or more, excluding nobody (65534)
+  #   --sort-by-name: sort by the username instead
+  local -a non_system sort_by_name
+  zparseopts -D -F -- -non-system=non_system -sort-by-name=sort_by_name || return 1
+  local min_uid=0
+  (( ${#non_system} )) && min_uid=1000
+  local -a sort_args=(-k2,2rn)
+  (( ${#sort_by_name} )) && sort_args=(-k1,1)
+  printf "%-20s %8s %8s %10s\n" "USER" "%CPU" "%MEM" "PROCESSES"
+  # The user column is wide, since ps shows longer usernames as UIDs.
+  ps -eo uid=,user:32=,%cpu=,%mem= \
+    | awk -v min_uid="${min_uid}" '
+      $1 >= min_uid && !(min_uid > 0 && $1 == 65534) { cpu[$2] += $3; mem[$2] += $4; count[$2]++ }
+      END { for (user in count) printf "%-20s %8.1f %8.1f %10d\n", user, cpu[user], mem[user], count[user] }' \
+    | sort "${sort_args[@]}"
 }
 
 # Chats
