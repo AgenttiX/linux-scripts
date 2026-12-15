@@ -10,6 +10,19 @@ active-users() {
   per-user-usage --non-system --sort-by-name
 }
 
+agx-ai() {
+  # Run the agx-ai CLI from its repository in ~/Git or ~/git.
+  local dir
+  for dir in "${HOME}/Git/agx-ai" "${HOME}/git/agx-ai"; do
+    if [ -d "${dir}" ]; then
+      uv run --project "${dir}" agx-ai "${@}"
+      return
+    fi
+  done
+  echo "agx-ai: repository not found in ${HOME}/Git or ${HOME}/git" >&2
+  return 1
+}
+
 apt-rdepends-installed() {
   # Find installed apt packages which depend on argument(s)
   # From:
@@ -192,8 +205,6 @@ retry_until() {
 
 # For those familiar with Vim
 alias :q="exit"
-
-alias agx-ai="uv run --project ${HOME}/Git/agx-ai agx-ai"
 
 # Analyze the contents of a Docker image
 # https://github.com/wagoodman/dive
