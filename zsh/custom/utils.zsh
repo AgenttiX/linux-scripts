@@ -67,8 +67,10 @@ fix-kde-hard() {
 }
 
 per-user-usage() {
-  # Print the total CPU and RAM usage and the number of processes of each user,
+  # Print the total CPU, RAM, GPU and VRAM usage and the number of processes of each user,
   # sorted by the CPU usage.
+  # The GPU columns are shown if nvidia-smi is in PATH.
+  # The RAM (MEM) is the sum of the resident set sizes, which counts the shared memory of each process separately.
   # Useful on shared servers with multiple users running processes over SSH.
   # Usage: per-user-usage [--non-system] [--sort-by-name]
   #   --non-system: only the users with a UID of 1000 or more, excluding nobody (65534)
@@ -79,13 +81,44 @@ per-user-usage() {
   (( ${#non_system} )) && min_uid=1000
   local -a sort_args=(-k2,2rn)
   (( ${#sort_by_name} )) && sort_args=(-k1,1)
-  printf "%-20s %8s %8s %10s\n" "USER" "%CPU" "%MEM" "PROCESSES"
+  local show_gpu=0 gpu_data=""
+  if (( $+commands[nvidia-smi] )); then
+    show_gpu=1
+    # "PID SM% VRAM_MiB" for each process on each GPU, with the columns found by the header,
+    # since they vary between driver versions. "-" means no data.
+    gpu_data=$(nvidia-smi pmon -c 1 -s um 2> /dev/null | awk '
+      /^# *gpu/ { for (i = 2; i <= NF; i++) col[$i] = i - 1; next }
+      /^#/ { next }
+      col["pid"] && col["sm"] && col["fb"] {
+        sm = $col["sm"]; fb = $col["fb"]
+        print $col["pid"], (sm == "-" ? 0 : sm), (fb == "-" ? 0 : fb)
+      }')
+  fi
+  if (( show_gpu )); then
+    printf "%-20s %8s %8s %8s %8s %8s %10s\n" "USER" "%CPU" "%MEM" "MEM" "%GPU" "VRAM" "PROCESSES"
+  else
+    printf "%-20s %8s %8s %8s %10s\n" "USER" "%CPU" "%MEM" "MEM" "PROCESSES"
+  fi
   # The user column is wide, since ps shows longer usernames as UIDs.
-  ps -eo uid=,user:32=,%cpu=,%mem= \
-    | awk -v min_uid="${min_uid}" '
-      $1 >= min_uid && !(min_uid > 0 && $1 == 65534) { cpu[$2] += $3; mem[$2] += $4; count[$2]++ }
-      END { for (user in count) printf "%-20s %8.1f %8.1f %10d\n", user, cpu[user], mem[user], count[user] }' \
-    | sort "${sort_args[@]}"
+  # LC_ALL=C makes the decimal separator a point for both awk and sort, whatever the locale.
+  ps -eo uid=,user:32=,pid=,rss=,%cpu=,%mem= \
+    | LC_ALL=C awk -v min_uid="${min_uid}" -v show_gpu="${show_gpu}" '
+      FILENAME == ARGV[1] { gpu_sm[$1] += $2; gpu_mem[$1] += $3; next }
+      $1 >= min_uid && !(min_uid > 0 && $1 == 65534) {
+        user = $2
+        count[user]++
+        rss[user] += $4; cpu[user] += $5; mem[user] += $6
+        sm[user] += gpu_sm[$3]; vram[user] += gpu_mem[$3]
+      }
+      END {
+        for (user in count) {
+          # RSS is in KiB and VRAM in MiB.
+          line = sprintf("%-20s %8.1f %8.1f %7.1fG", user, cpu[user], mem[user], rss[user] / 1048576)
+          if (show_gpu) line = line sprintf(" %8.1f %7.1fG", sm[user], vram[user] / 1024)
+          printf "%s %10d\n", line, count[user]
+        }
+      }' <(print -r -- "${gpu_data}") - \
+    | LC_ALL=C sort "${sort_args[@]}"
 }
 
 # Chats
