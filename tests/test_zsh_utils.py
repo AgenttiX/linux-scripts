@@ -2,6 +2,7 @@
 
 import os
 import pathlib
+import pwd
 import re
 import shlex
 import shutil
@@ -27,6 +28,10 @@ class ZshCustomUtilsTestCase(unittest.TestCase):
             check=True,
             text=True,
         )
+
+    @classmethod
+    def _users(cls, command: str) -> set[str]:
+        return {line.split()[0] for line in cls._run_function(command).stdout.splitlines()[1:]}
 
     @staticmethod
     def _usage_header() -> list[str]:
@@ -59,15 +64,26 @@ class ZshCustomUtilsTestCase(unittest.TestCase):
         assert all(len(line.split()) == 5 for line in lines[1:])
 
     def test_active_users(self) -> None:
-        """Check that the active users are the non-system users in alphabetical order."""
+        """Check that the active users are the non-system users, root and gdm in alphabetical order."""
         result = self._run_function("active-users")
         lines = result.stdout.splitlines()
         assert lines[0].split() == self._usage_header()
         users = [line.split()[0] for line in lines[1:]]
         assert users == sorted(users)
-        assert "root" not in users
+        assert "root" in users
         if os.getuid() >= 1000:
             assert pathlib.Path.home().name in users
+        # The other system users are left out.
+        all_users = self._users("per-user-usage")
+        system_users = all_users - set(users) - {"root", "gdm"}
+        for user in system_users:
+            assert pwd.getpwnam(user).pw_uid < 1000 or pwd.getpwnam(user).pw_uid == 65534
+
+    def test_per_user_usage_keep(self) -> None:
+        """Check that --keep replaces the system users that --non-system shows."""
+        assert "root" not in self._users("per-user-usage --non-system --keep ''")
+        assert "root" not in self._users("per-user-usage --non-system --keep=gdm")
+        assert "root" in self._users("per-user-usage --non-system --keep=gdm,root")
 
     def test_per_user_usage_unknown_option(self) -> None:
         """Check that an unknown option is an error."""

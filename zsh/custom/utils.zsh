@@ -5,8 +5,8 @@
 # https://unix.stackexchange.com/a/168222/
 
 active-users() {
-  # List the users that have running processes (not including system users) in alphabetical order,
-  # with their CPU and RAM usage and process counts.
+  # List the users that have running processes (not including system users other than root and gdm)
+  # in alphabetical order, with their CPU, RAM, GPU and VRAM usage and process counts.
   per-user-usage --non-system --sort-by-name
 }
 
@@ -72,11 +72,16 @@ per-user-usage() {
   # The GPU columns are shown if nvidia-smi is in PATH.
   # The RAM (MEM) is the sum of the resident set sizes, which counts the shared memory of each process separately.
   # Useful on shared servers with multiple users running processes over SSH.
-  # Usage: per-user-usage [--non-system] [--sort-by-name]
-  #   --non-system: only the users with a UID of 1000 or more, excluding nobody (65534)
+  # Usage: per-user-usage [--non-system] [--keep USERS] [--sort-by-name]
+  #   --non-system: only the users with a UID of 1000 or more, excluding nobody (65534),
+  #     and the users of --keep
+  #   --keep USERS: the comma-separated system users that --non-system shows (default: root,gdm)
   #   --sort-by-name: sort by the username instead
-  local -a non_system sort_by_name
-  zparseopts -D -F -- -non-system=non_system -sort-by-name=sort_by_name || return 1
+  local -a non_system keep_opt sort_by_name
+  zparseopts -D -F -- -non-system=non_system -keep:=keep_opt -sort-by-name=sort_by_name || return 1
+  local keep="root,gdm"
+  # zparseopts gives "--keep=a,b" as "=a,b".
+  (( ${#keep_opt} )) && keep="${keep_opt[-1]#=}"
   local min_uid=0
   (( ${#non_system} )) && min_uid=1000
   local -a sort_args=(-k2,2rn)
@@ -102,9 +107,10 @@ per-user-usage() {
   # The user column is wide, since ps shows longer usernames as UIDs.
   # LC_ALL=C makes the decimal separator a point for both awk and sort, whatever the locale.
   ps -eo uid=,user:32=,pid=,rss=,%cpu=,%mem= \
-    | LC_ALL=C awk -v min_uid="${min_uid}" -v show_gpu="${show_gpu}" '
+    | LC_ALL=C awk -v min_uid="${min_uid}" -v keep="${keep}" -v show_gpu="${show_gpu}" '
+      BEGIN { n = split(keep, kept, ","); for (i = 1; i <= n; i++) is_kept[kept[i]] = 1 }
       FILENAME == ARGV[1] { gpu_sm[$1] += $2; gpu_mem[$1] += $3; next }
-      $1 >= min_uid && !(min_uid > 0 && $1 == 65534) {
+      ($1 >= min_uid && !(min_uid > 0 && $1 == 65534)) || ($2 in is_kept) {
         user = $2
         count[user]++
         rss[user] += $4; cpu[user] += $5; mem[user] += $6
