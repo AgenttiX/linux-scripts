@@ -26,32 +26,15 @@ update() {
 
   # Git repositories
   local PWD_BEFORE_UPDATE="${PWD}"
-  if [ -d "${HOME}/Git/agx-ai" ]; then
-    echo "Updating agx-ai"
-    cd "${HOME}/Git/agx-ai"
-    git pull
-  fi
-  if [ -d "${HOME}/Git/linux-scripts" ]; then
-    echo "Updating linux-scripts"
-    cd "${HOME}/Git/linux-scripts"
-    git pull
-  fi
-  if [ -d "${HOME}/Git/private-scripts" ]; then
-    echo "Updating private-scripts"
-    cd "${HOME}/Git/private-scripts"
-    git pull
-  fi
-  if [ -d "${HOME}/Git/vxl-scripts" ]; then
-    echo "Updating vxl-scripts"
-    cd "${HOME}/Git/vxl-scripts"
-    git pull
-  fi
-  if [ -d "${HOME}/Git/windows-scripts" ]; then
-    echo "Updating windows-scripts"
-    cd "${HOME}/Git/windows-scripts"
-    git pull
-  fi
-  cd "${PWD_BEFORE_UPDATE}"
+  local REPO DIR
+  for REPO in agx-ai linux-scripts private-scripts vxl-scripts windows-scripts; do
+    for DIR in "${HOME}/Git/${REPO}" "${HOME}/git/${REPO}"; do
+      if [ -d "${DIR}" ]; then
+        echo "Updating ${DIR}"
+        git -C "${DIR}" pull --ff-only
+      fi
+    done
+  done
 
   # This should be after the Git repo pulling,
   # since the repos can have an updated zsh config.
