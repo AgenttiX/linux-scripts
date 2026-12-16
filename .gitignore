@@ -7,14 +7,6 @@ __pycache__
 coverage.xml
 venv
 
-# Zsh themes
-powerlevel10k
-
-# Zsh plugins
-zsh-autocomplete
-zsh-autosuggestions
-zsh-syntax-highlighting
-
 # Misc
 *.7z
 *.ab
@@ -109,5 +101,7 @@ testing/report
 xournalpp/autosave
 xournalpp/errorlogs
 xournalpp/metadata
+zsh/custom/plugins/
+zsh/custom/themes/
 zsh/custom/zsh-manpage-completion-generator
 zsh/.zcompdump*
