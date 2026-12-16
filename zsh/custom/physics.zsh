@@ -1,14 +1,12 @@
 #!/usr/bin/env zsh
 
 update-thesis() {
-  OLD_PWD="$(pwd)"
-  cd "${HOME}/Git/pttools" || return
-  git pull
-  git push
-  cd "${HOME}/Git/msc-thesis2" || return
-  git pull
-  git push
-  cd "${OLD_PWD}" || return
+  local repo dir
+  for repo in pttools msc-thesis2; do
+    dir="$(git-repo-dir "${repo}")" || return
+    git -C "${dir}" pull
+    git -C "${dir}" push
+  done
 }
 
 # Enable Geant4

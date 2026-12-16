@@ -13,14 +13,8 @@ active-users() {
 agx-ai() {
   # Run the agx-ai CLI from its repository in ~/Git or ~/git.
   local dir
-  for dir in "${HOME}/Git/agx-ai" "${HOME}/git/agx-ai"; do
-    if [ -d "${dir}" ]; then
-      uv run --project "${dir}" agx-ai "${@}"
-      return
-    fi
-  done
-  echo "agx-ai: repository not found in ${HOME}/Git or ${HOME}/git" >&2
-  return 1
+  dir="$(git-repo-dir agx-ai)" || return
+  uv run --project "${dir}" agx-ai "${@}"
 }
 
 apt-rdepends-installed() {
@@ -65,7 +59,9 @@ clear-allure() {
 }
 
 clear-history() {
-  "${HOME}/Git/linux-scripts/security/clear_history.sh"
+  local dir
+  dir="$(git-repo-dir linux-scripts)" || return
+  "${dir}/security/clear_history.sh"
 }
 
 fix-kde() {
@@ -77,6 +73,33 @@ fix-kde() {
 fix-kde-hard() {
   rm -rf "${HOME}/.cache/"*plasma*
   kwin_wayland --replace &
+}
+
+git-repo-dir() {
+  # Print the path of the given repository in ~/Git or ~/git.
+  # If the repository is in both, the one in ~/Git is used.
+  local dir
+  for dir in "${HOME}/Git/${1}" "${HOME}/git/${1}"; do
+    if [ -d "${dir}" ]; then
+      echo "${dir}"
+      return
+    fi
+  done
+  echo "${1}: repository not found in ${HOME}/Git or ${HOME}/git" >&2
+  return 1
+}
+
+modem() {
+  # Configure the integrated WWAN modem
+  local dir
+  dir="$(git-repo-dir linux-scripts)" || return
+  sudo "${dir}/modem.py" "${@}"
+}
+
+owui2pdf() {
+  local dir
+  dir="$(git-repo-dir agx-ai)" || return
+  uv run --project "${dir}" -m agx_ai.owui2pdf "${@}"
 }
 
 per-user-usage() {
@@ -220,14 +243,9 @@ alias dirsum2="find . -type f -name '*' -exec md5sum {} + | awk '{print $1}' | s
 # it makes auto-connection quicker
 alias fix-wifi="sudo iwlist scan | grep 'Cell\|ESSID:\|Quality='"
 
-# shellcheck disable=SC2139
-alias modem="sudo ${HOME}/Git/linux-scripts/modem.py"
-
 # if ! command -v nvim &> /dev/null && command -v flatpak; then
 #   alias nvim="flatpak run io.neovim.nvim"
 # fi
-
-alias owui2pdf="uv run --project ${HOME}/Git/agx-ai -m agx_ai.owui2pdf"
 
 # A joke for typoing the command "apt".
 # The "; :" discards any additional arguments.
