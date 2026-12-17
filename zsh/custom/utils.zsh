@@ -7,6 +7,7 @@
 active-users() {
   # List the users that have running processes (not including system users other than root and gdm)
   # in alphabetical order, with their CPU, RAM, GPU and VRAM usage and process counts.
+  # The other system users are summed on the line OTHERS, so that the TOTAL is that of the whole system.
   per-user-usage --non-system --sort-by-name
 }
 
@@ -104,13 +105,13 @@ owui2pdf() {
 
 per-user-usage() {
   # Print the total CPU, RAM, GPU and VRAM usage and the number of processes of each user,
-  # sorted by the CPU usage.
+  # sorted by the CPU usage, and the total of all users on the last line.
   # The GPU columns are shown if nvidia-smi is in PATH.
   # The RAM (MEM) is the sum of the resident set sizes, which counts the shared memory of each process separately.
   # Useful on shared servers with multiple users running processes over SSH.
   # Usage: per-user-usage [--non-system] [--keep USERS] [--sort-by-name]
   #   --non-system: only the users with a UID of 1000 or more, excluding nobody (65534),
-  #     and the users of --keep
+  #     and the users of --keep. The rest are summed on the line OTHERS before the total.
   #   --keep USERS: the comma-separated system users that --non-system shows (default: root,gdm)
   #   --sort-by-name: sort by the username instead
   local -a non_system keep_opt sort_by_name
@@ -120,8 +121,8 @@ per-user-usage() {
   (( ${#keep_opt} )) && keep="${keep_opt[-1]#=}"
   local min_uid=0
   (( ${#non_system} )) && min_uid=1000
-  local -a sort_args=(-k2,2rn)
-  (( ${#sort_by_name} )) && sort_args=(-k1,1)
+  local -a sort_args=(-k3,3rn)
+  (( ${#sort_by_name} )) && sort_args=(-k2,2)
   local show_gpu=0 gpu_data=""
   if (( $+commands[nvidia-smi] )); then
     show_gpu=1
@@ -141,26 +142,36 @@ per-user-usage() {
     printf "%-20s %8s %8s %8s %10s\n" "USER" "%CPU" "%MEM" "MEM" "PROCESSES"
   fi
   # The user column is wide, since ps shows longer usernames as UIDs.
+  # The first column of the awk output is 0 for the users, 1 for OTHERS and 2 for TOTAL, which keeps these last
+  # when sorting. It is removed by cut.
   # LC_ALL=C makes the decimal separator a point for both awk and sort, whatever the locale.
   ps -eo uid=,user:32=,pid=,rss=,%cpu=,%mem= \
     | LC_ALL=C awk -v min_uid="${min_uid}" -v keep="${keep}" -v show_gpu="${show_gpu}" '
+      function print_row(key, name, cpu, mem, rss, sm, vram, count) {
+        # RSS is in KiB and VRAM in MiB.
+        printf "%d %-20s %8.1f %8.1f %7.1fG", key, name, cpu, mem, rss / 1048576
+        if (show_gpu) printf " %8.1f %7.1fG", sm, vram / 1024
+        printf " %10d\n", count
+      }
       BEGIN { n = split(keep, kept, ","); for (i = 1; i <= n; i++) is_kept[kept[i]] = 1 }
       FILENAME == ARGV[1] { gpu_sm[$1] += $2; gpu_mem[$1] += $3; next }
-      ($1 >= min_uid && !(min_uid > 0 && $1 == 65534)) || ($2 in is_kept) {
-        user = $2
+      {
+        is_listed = ($1 >= min_uid && !(min_uid > 0 && $1 == 65534)) || ($2 in is_kept)
+        user = is_listed ? $2 : "OTHERS"
         count[user]++
         rss[user] += $4; cpu[user] += $5; mem[user] += $6
         sm[user] += gpu_sm[$3]; vram[user] += gpu_mem[$3]
       }
       END {
         for (user in count) {
-          # RSS is in KiB and VRAM in MiB.
-          line = sprintf("%-20s %8.1f %8.1f %7.1fG", user, cpu[user], mem[user], rss[user] / 1048576)
-          if (show_gpu) line = line sprintf(" %8.1f %7.1fG", sm[user], vram[user] / 1024)
-          printf "%s %10d\n", line, count[user]
+          print_row(user == "OTHERS", user, cpu[user], mem[user], rss[user], sm[user], vram[user], count[user])
+          t_cpu += cpu[user]; t_mem += mem[user]; t_rss += rss[user]
+          t_sm += sm[user]; t_vram += vram[user]; t_count += count[user]
         }
+        print_row(2, "TOTAL", t_cpu, t_mem, t_rss, t_sm, t_vram, t_count)
       }' <(print -r -- "${gpu_data}") - \
-    | LC_ALL=C sort "${sort_args[@]}"
+    | LC_ALL=C sort -k1,1n "${sort_args[@]}" \
+    | cut -d " " -f 2-
 }
 
 # Chats
