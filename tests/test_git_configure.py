@@ -134,6 +134,15 @@ class GitConfigureTestCase(unittest.TestCase):
         with pytest.raises(ValueError, match="must be outside"):
             git_configure.install_private_config(dest, self.shared, copy=True)
 
+    def test_resolve_private_config(self) -> None:
+        """Check that filenames are in the private config directory and that absolute paths are kept."""
+        private_dir = self.private.parent
+        assert git_configure.resolve_private_config(pathlib.Path("config_work"), private_dir) == self.private
+        other = self.tmp / "other_config"
+        assert git_configure.resolve_private_config(other, private_dir) == other
+        default = git_configure.resolve_private_config(pathlib.Path("config_work"))
+        assert default == REPO_PATH.parent / "private-scripts" / "git" / "config_work"
+
     def test_main_missing_private_config(self) -> None:
         """Check that a missing private config fails before anything is changed."""
         stderr = io.StringIO()

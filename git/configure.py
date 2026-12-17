@@ -14,7 +14,9 @@ On Windows it is a copy, since a symbolic link to a file requires administrator 
 so rerun this script after editing the private config.
 ``config_private`` is in ``.gitignore``.
 
-Usage: ``python3 -m git <path to the private Git config>`` in the repository directory.
+Usage: ``python3 -m git <private Git config>`` in the repository directory.
+The private config is either an absolute path or a filename in ``private-scripts/git/``,
+which is presumed to be next to this repository, e.g. ``python3 -m git config_personal``.
 """
 
 import argparse
@@ -30,6 +32,7 @@ if sys.platform == "win32":
 GIT_DIR = pathlib.Path(__file__).resolve().parent
 CONFIG_DIR = pathlib.Path.home() / ".config" / "git"
 PRIVATE_CONFIG_NAME = "config_private"
+PRIVATE_GIT_DIR = GIT_DIR.parent.parent / "private-scripts" / "git"
 
 
 def backup_path(path: pathlib.Path) -> pathlib.Path:
@@ -132,6 +135,17 @@ def remove_link(path: pathlib.Path) -> None:
         path.unlink()
 
 
+def resolve_private_config(path: pathlib.Path, private_dir: pathlib.Path = PRIVATE_GIT_DIR) -> pathlib.Path:
+    """Get the path of the private config, presuming non-absolute paths to be in the private config directory.
+
+    :param path: absolute path, or a filename in the private config directory
+    :param private_dir: directory of the private configs
+    :return: path of the private config, which may not exist
+    """
+    # Joining with an absolute path results in the absolute path itself.
+    return private_dir / path
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Configure Git with the shared config and the given private config.
 
@@ -139,10 +153,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     :return: exit code
     """
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("private_config", type=pathlib.Path, help="path to the private Git config")
+    parser.add_argument(
+        "private_config", type=pathlib.Path,
+        help=f"private Git config: an absolute path or a filename in {PRIVATE_GIT_DIR}")
     args = parser.parse_args(argv)
 
-    private_config: pathlib.Path = args.private_config
+    private_config = resolve_private_config(args.private_config)
     if not private_config.is_file():
         print(f"The private Git config does not exist: {private_config}", file=sys.stderr)
         return 1
