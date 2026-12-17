@@ -1,14 +1,5 @@
 #!/usr/bin/env zsh
 
-update-thesis() {
-  local repo dir
-  for repo in pttools msc-thesis2; do
-    dir="$(git-repo-dir "${repo}")" || return
-    git -C "${dir}" pull
-    git -C "${dir}" push
-  done
-}
-
 # Enable Geant4
 GEANT_SCRIPT="/usr/local/bin/geant4.sh"
 if [ -f "${GEANT_SCRIPT}" ]; then

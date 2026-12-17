@@ -12,7 +12,7 @@ import unittest
 
 import pytest
 
-from tests.utils import GIT_ZSH, PHYSICS_ZSH, UTILS_ZSH
+from tests.utils import GIT_ZSH, UTILS_ZSH
 
 
 class ZshCustomUtilsTestCase(unittest.TestCase):
@@ -134,8 +134,8 @@ class ZshGitRepoTestCase(unittest.TestCase):
 
     def _run(self, command: str) -> subprocess.CompletedProcess[str]:
         # The external commands are replaced with functions that print their arguments.
-        stubs = "; ".join(f'{name}() {{ print -r -- {name} "${{@}}" }}' for name in ("git", "python3", "sudo", "uv"))
-        sources = "; ".join(f"source {shlex.quote(str(path))}" for path in (UTILS_ZSH, GIT_ZSH, PHYSICS_ZSH))
+        stubs = "; ".join(f'{name}() {{ print -r -- {name} "${{@}}" }}' for name in ("python3", "sudo", "uv"))
+        sources = "; ".join(f"source {shlex.quote(str(path))}" for path in (UTILS_ZSH, GIT_ZSH))
         # The newline is needed, since aliases are expanded when a line is parsed.
         return subprocess.run(
             ["zsh", "-f", "-c", f"{sources}; {stubs}\n{command}"],
@@ -159,7 +159,7 @@ class ZshGitRepoTestCase(unittest.TestCase):
         """Check that the commands use the repository in either directory and pass their arguments."""
         for parent in ("Git", "git"):
             base = self.home / parent
-            for repo in ("agx-ai", "linux-scripts", "msc-thesis2", "pttools"):
+            for repo in ("agx-ai", "linux-scripts"):
                 (base / repo).mkdir(parents=True)
             script = base / "linux-scripts" / "security" / "clear_history.sh"
             script.parent.mkdir()
@@ -171,14 +171,6 @@ class ZshGitRepoTestCase(unittest.TestCase):
                 ("git-pull -j 1", f"python3 {base}/linux-scripts/git/pull.py -j 1\n"),
                 ("modem status", f"sudo {base}/linux-scripts/modem.py status\n"),
                 ("owui2pdf 'a b'", f"uv run --project {base}/agx-ai -m agx_ai.owui2pdf a b\n"),
-                (
-                    "update-thesis",
-                    "".join(
-                        f"git -C {base}/{repo} {action}\n"
-                        for repo in ("pttools", "msc-thesis2")
-                        for action in ("pull", "push")
-                    ),
-                ),
             ):
                 with self.subTest(parent=parent, command=command):
                     result = self._run(command)
@@ -188,9 +180,7 @@ class ZshGitRepoTestCase(unittest.TestCase):
 
     def test_missing_repository(self) -> None:
         """Check that a missing repository is an error and that nothing is run."""
-        for command in (
-            "agx-ai", "clear-history", "git-pull", "git-repo-dir repo", "modem", "owui2pdf", "update-thesis",
-        ):
+        for command in ("agx-ai", "clear-history", "git-pull", "git-repo-dir repo", "modem", "owui2pdf"):
             with self.subTest(command=command):
                 result = self._run(command)
                 assert result.returncode == 1
