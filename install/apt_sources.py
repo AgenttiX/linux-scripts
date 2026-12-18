@@ -174,15 +174,17 @@ def get_sources(info: utils.SystemInfo) -> list[AptSource]:
                 architectures=info.arch,
             ),
             # Google Antigravity
-            AptSource(
-                name="antigravity",
-                uris="https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev",
-                suites="antigravity-debian",
-                components="main",
-                signed_by=APT_KEYRINGS_DIR / "antigravity-repo-key.gpg",
-                key_url="https://us-central1-apt.pkg.dev/doc/repo-signing-key.gpg",
-                architectures=info.arch,
-            ),
+            # The APT repository is only for the legacy Antigravity 1.x releases and is no longer updated.
+            # Antigravity is now installed as a Snap package in snap.py.
+            # AptSource(
+            #     name="antigravity",
+            #     uris="https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev",
+            #     suites="antigravity-debian",
+            #     components="main",
+            #     signed_by=APT_KEYRINGS_DIR / "antigravity-repo-key.gpg",
+            #     key_url="https://us-central1-apt.pkg.dev/doc/repo-signing-key.gpg",
+            #     architectures=info.arch,
+            # ),
             # Signal
             # https://signal.org/download/
             # The distro name has been "xenial" for quite a while.

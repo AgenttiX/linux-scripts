@@ -15,7 +15,7 @@ import urllib.request
 
 import pytest
 
-from install import apt_packages, apt_sources, asdf, dpkg, flatpak, install, install_sudo
+from install import apparmor, apt_packages, apt_sources, asdf, dpkg, flatpak, install, install_sudo, snap
 from install import utils as install_utils
 from tests.utils import REPO_PATH
 
@@ -252,8 +252,8 @@ class InstallSudoTestCase(unittest.TestCase):
             mock.patch.object(install_utils, "command_exists", return_value=True),
             mock.patch.object(apt_sources, "setup_sources") as setup_sources,
             mock.patch.object(apt_packages, "install_packages") as install_packages,
-            mock.patch.object(install_sudo, "install_snaps"),
-            mock.patch.object(install_sudo, "fix_bwrap_apparmor"),
+            mock.patch.object(snap, "install_snaps"),
+            mock.patch.object(apparmor, "fix_unprivileged_userns"),
         ):
             install_sudo.main()
         install_packages.assert_called_once()
@@ -267,36 +267,54 @@ class InstallSudoTestCase(unittest.TestCase):
         """Check that "--sources" configures the apt sources."""
         self._main("--sources").assert_called_once()
 
-    def test_bwrap_not_needed(self) -> None:
+
+class AppArmorTestCase(unittest.TestCase):
+    """Tests for the AppArmor configuration."""
+
+    def test_userns_not_restricted(self) -> None:
         """Check that no AppArmor profile is installed when user namespaces are not restricted."""
         with tempfile.TemporaryDirectory() as temp_dir:
             sysctl = pathlib.Path(temp_dir) / "sysctl"
             sysctl.write_text("0\n")
             with (
-                mock.patch.object(install_sudo, "APPARMOR_USERNS_SYSCTL", sysctl),
+                mock.patch.object(apparmor, "APPARMOR_USERNS_SYSCTL", sysctl),
                 mock.patch.object(install_utils, "run") as run,
             ):
-                install_sudo.fix_bwrap_apparmor()
+                apparmor.fix_unprivileged_userns()
             run.assert_not_called()
 
-    def test_bwrap_fix(self) -> None:
-        """Check that the bwrap AppArmor profile is written once with the correct mode."""
+    def test_userns_fix(self) -> None:
+        """Check that the AppArmor profiles are written once with the correct mode."""
         with tempfile.TemporaryDirectory() as temp_dir:
             sysctl = pathlib.Path(temp_dir) / "sysctl"
             sysctl.write_text("1\n")
-            profile = pathlib.Path(temp_dir) / "apparmor.d" / "bwrap"
+            apparmor_d = pathlib.Path(temp_dir) / "apparmor.d"
             with (
-                mock.patch.object(install_sudo, "APPARMOR_USERNS_SYSCTL", sysctl),
-                mock.patch.object(install_sudo, "BWRAP_APPARMOR_PROFILE_PATH", profile),
+                mock.patch.object(apparmor, "APPARMOR_USERNS_SYSCTL", sysctl),
+                mock.patch.object(apparmor, "APPARMOR_D_PATH", apparmor_d),
                 mock.patch.object(install_utils, "run") as run,
             ):
-                install_sudo.fix_bwrap_apparmor()
-                assert profile.read_text() == install_sudo.BWRAP_APPARMOR_PROFILE
-                assert profile.stat().st_mode & 511 == 420
+                apparmor.fix_unprivileged_userns()
+                for name, app_path in apparmor.APPARMOR_USERNS_APPS.items():
+                    profile = apparmor_d / name
+                    assert profile.read_text() == apparmor.apparmor_userns_profile(name, app_path)
+                    assert profile.stat().st_mode & 511 == 420
                 run.assert_called_once_with(["systemctl", "reload", "apparmor"])
-                # The profile is not rewritten if it's already up to date.
-                install_sudo.fix_bwrap_apparmor()
+                # The profiles are not rewritten and AppArmor is not reloaded if they're already up to date.
+                apparmor.fix_unprivileged_userns()
                 run.assert_called_once()
+
+    def test_userns_profile(self) -> None:
+        """Check the content of a generated AppArmor profile."""
+        assert apparmor.apparmor_userns_profile("bwrap", "/usr/bin/bwrap") == textwrap.dedent("""\
+            abi <abi/4.0>,
+            include <tunables/global>
+
+            profile bwrap /usr/bin/bwrap flags=(unconfined) {
+              userns,
+              include if exists <local/bwrap>
+            }
+            """)
 
 
 class InstallUtilsTestCase(unittest.TestCase):
