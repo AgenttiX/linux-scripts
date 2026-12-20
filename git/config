@@ -33,6 +33,8 @@
     # Only fast-forward on pull by default (no rebase or merge commit)
     ff = only
     # rebase = true
+[safe]
+	directory = C:\\Users\\mika.maki\\Git\\windows-scripts
 
 
 # -----
