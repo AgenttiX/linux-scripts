@@ -12,6 +12,7 @@ import logging
 import os
 import pwd
 import subprocess as sp
+import sys
 import threading
 import typing as tp
 
@@ -145,6 +146,18 @@ def print_info(text: str) -> None:
     """Print the text and log it at the info level."""
     print(text)
     logger.info(text)
+
+
+def rerun_as_root(script: str, args: Sequence[str] = ()) -> None:
+    """Replace this process with the given Python script run as root with sudo, if not already root.
+
+    :param script: path to the script
+    :param args: arguments for the script
+    """
+    if os.geteuid() == 0:
+        return
+    print_info("Root privileges are required. Re-running with sudo.")
+    os.execvp("sudo", ["sudo", sys.executable, os.path.abspath(script), *args])
 
 
 @tp.overload

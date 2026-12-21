@@ -15,6 +15,10 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
   `set_regdomain.py` sets the Wi-Fi regulatory domain for the Steam Frame wireless adapter both for this boot and persistently,
   as otherwise its 6 GHz channels are disabled, and it may not find the hidden network of the headset.
   Run with `--status` to only print the regulatory domains and the channel availability of the Wi-Fi adapters.
+  `disable_powersave.py` disables Wi-Fi power saving for the adapter both for this boot and persistently,
+  as Ubuntu enables it by default, and it can cause packet loss and stutter in the video stream.
+  Run with `--status` to only print the power saving state.
+  `python3 -m frame` runs both.
 - `games`: Scripts for installing and configuring games and emulators
 - `git`: Git configs and scripts, e.g. `pull.py` for pulling all repositories in `~/Git`
 - `i3`: i3 window manager configs

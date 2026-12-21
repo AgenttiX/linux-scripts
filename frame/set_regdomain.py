@@ -27,7 +27,8 @@ import time
 
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from utils.misc_utils import print_info, run
+from frame.utils import WirelessInterface, list_wireless_interfaces
+from utils.misc_utils import print_info, rerun_as_root, run
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -38,8 +39,6 @@ COUNTRY_LINE_PATTERN: re.Pattern[str] = re.compile(r"^country (\w{2}):")
 COUNTRY_PATTERN: re.Pattern[str] = re.compile(r"^[A-Z]{2}$")
 FREQUENCY_LINE_PATTERN: re.Pattern[str] = re.compile(r"^\s*\*\s+(\d+(?:\.\d+)?)\s+MHz\s+\[\d+\](.*)$")
 MODPROBE_CONF: pathlib.Path = pathlib.Path("/etc/modprobe.d/cfg80211-regdom.conf")
-SYSFS_NET: pathlib.Path = pathlib.Path("/sys/class/net")
-VALVE_USB_VENDOR = "28de"
 WORLD_REGDOMAIN = "00"
 
 
@@ -58,21 +57,6 @@ class RegDomains:
 
     global_country: str | None
     self_managed: dict[str, str]
-
-
-@dataclasses.dataclass(frozen=True, slots=True)
-class WirelessInterface:
-    """A wireless network interface."""
-
-    name: str
-    phy: str
-    driver: str | None
-    usb_id: str | None
-
-    @property
-    def is_steam_frame_adapter(self) -> bool:
-        """Whether this is a Valve USB adapter, i.e. the Steam Frame wireless adapter."""
-        return self.usb_id is not None and self.usb_id.startswith(f"{VALVE_USB_VENDOR}:")
 
 
 def band_name(freq_mhz: float) -> str:
@@ -133,34 +117,6 @@ def get_reg_domains() -> RegDomains:
     :return: current regulatory domains
     """
     return parse_reg_get("\n".join(run(["iw", "reg", "get"], get_output=True, print_output=False)[1]))
-
-
-def list_wireless_interfaces(sysfs_net: pathlib.Path = SYSFS_NET) -> list[WirelessInterface]:
-    """List the wireless network interfaces.
-
-    :param sysfs_net: path to ``/sys/class/net``
-    :return: wireless interfaces sorted by name
-    """
-    interfaces: list[WirelessInterface] = []
-    for phy_name_path in sorted(sysfs_net.glob("*/phy80211/name")):
-        iface = phy_name_path.parent.parent
-        device = iface / "device"
-        driver_path = device / "driver"
-        driver = driver_path.resolve().name if driver_path.exists() else None
-        # For USB devices, the device symlink points to the USB interface,
-        # and the vendor and product IDs are in the parent USB device.
-        vendor_path = device / ".." / "idVendor"
-        product_path = device / ".." / "idProduct"
-        usb_id = None
-        if vendor_path.is_file() and product_path.is_file():
-            usb_id = f"{vendor_path.read_text().strip()}:{product_path.read_text().strip()}"
-        interfaces.append(WirelessInterface(
-            name=iface.name,
-            phy=phy_name_path.read_text().strip(),
-            driver=driver,
-            usb_id=usb_id,
-        ))
-    return interfaces
 
 
 def modprobe_conf_content(country: str) -> str:
@@ -335,10 +291,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         country = validate_country(detected)
         print_info(f"Detected country: {country}")
 
-    if os.geteuid() != 0:
-        print_info("Root privileges are required. Re-running with sudo.")
-        os.execvp("sudo", ["sudo", sys.executable, str(pathlib.Path(__file__).resolve()), "--country", country])
-
+    rerun_as_root(__file__, ["--country", country])
     set_runtime(country)
     if write_persistent(country):
         update_initramfs_if_needed()
