@@ -3,7 +3,7 @@
 Only the Python standard library is used, as this is also run with the system Python as root.
 """
 
-from utils.misc_utils import print_info
+from utils.misc import print_info
 from utils.run import run
 
 

@@ -2,7 +2,7 @@
 
 import shutil
 
-from utils.misc_utils import print_info
+from utils.misc import print_info
 from utils.run import run
 
 #: freshclam return codes when freshclam is already running

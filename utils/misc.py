@@ -1,6 +1,6 @@
 """Utility methods for scripts.
 
-Import this as ``from utils import misc_utils``.
+Import this as ``from utils import misc``.
 Scripts outside the repository root have to add the repository directory to the beginning of ``sys.path`` first,
 so that this package is not shadowed by other packages named ``utils``.
 Only the Python standard library is used, as this is also run with the system Python as root.

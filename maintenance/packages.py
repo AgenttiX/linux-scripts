@@ -2,7 +2,7 @@
 
 import shutil
 
-from utils.misc_utils import print_info
+from utils.misc import print_info
 from utils.run import run, run_interactive
 
 #: How long APT should wait for the dpkg lock to be freed, in seconds

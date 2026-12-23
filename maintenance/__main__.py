@@ -17,7 +17,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from git import pull
 from maintenance import bleachbit, cleanup, common, disks, packages
-from utils.misc_utils import print_info
+from utils.misc import print_info
 from utils.root import alert_if_root
 from utils.run import run_interactive
 

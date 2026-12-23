@@ -18,7 +18,7 @@ SCRIPT_DIR: str = os.path.dirname(os.path.abspath(__file__))
 REPO_DIR: str = os.path.dirname(SCRIPT_DIR)
 LOG_DIR: str = os.path.join(REPO_DIR, "logs")
 sys.path.insert(0, REPO_DIR)
-from utils.misc_utils import print_info  # noqa: E402
+from utils.misc import print_info  # noqa: E402
 from utils.run import run  # noqa: E402
 
 logger: logging.Logger = logging.getLogger(__name__)

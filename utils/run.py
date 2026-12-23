@@ -12,7 +12,7 @@ import sys
 import threading
 import typing as tp
 
-from utils.misc_utils import apply_backspaces
+from utils.misc import apply_backspaces
 
 logger: logging.Logger = logging.getLogger(__name__)
 

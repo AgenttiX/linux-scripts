@@ -4,7 +4,7 @@ import pathlib
 import shutil
 
 from maintenance.common import REPO_DIR
-from utils.misc_utils import is_virtual, print_info, yes_or_no
+from utils.misc import is_virtual, print_info, yes_or_no
 from utils.run import run
 
 MDSTAT_PATH: pathlib.Path = pathlib.Path("/proc/mdstat")

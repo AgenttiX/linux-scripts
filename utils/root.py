@@ -8,7 +8,7 @@ import logging
 import os
 import sys
 
-from utils.misc_utils import print_info
+from utils.misc import print_info
 
 logger: logging.Logger = logging.getLogger(__name__)
 

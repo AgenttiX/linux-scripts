@@ -24,7 +24,7 @@ from git.commit import get_commit_hash
 from install import apt
 from sysinfo import dump
 from testing import security
-from utils.misc_utils import line_buffer_stdout, print_info
+from utils.misc import line_buffer_stdout, print_info
 from utils.root import alert_if_root
 from utils.run import run_interactive
 

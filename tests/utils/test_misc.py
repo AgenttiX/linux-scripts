@@ -1,8 +1,8 @@
-"""Tests for ./utils/misc_utils.py."""
+"""Tests for ./utils/misc.py."""
 
 import unittest
 
-from utils import misc_utils as utils
+from utils import misc
 
 
 class UtilsTestCase(unittest.TestCase):
@@ -10,10 +10,10 @@ class UtilsTestCase(unittest.TestCase):
 
     def test_apply_backspaces(self) -> None:
         """Check that erased progress indicators are removed."""
-        assert utils.apply_backspaces("File ... 10%\b\b\b   \b\b\b50%\b\b\b   \b\b\bOK!") == "File ... OK!"
-        assert utils.apply_backspaces("\b\btest") == "test"
+        assert misc.apply_backspaces("File ... 10%\b\b\b   \b\b\b50%\b\b\b   \b\b\bOK!") == "File ... OK!"
+        assert misc.apply_backspaces("\b\btest") == "test"
 
     @staticmethod
     def test_print_info() -> None:
         """Check that printing info does not fail."""
-        utils.print_info("test")
+        misc.print_info("test")

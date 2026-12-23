@@ -3,7 +3,7 @@
 import pathlib
 import shutil
 
-from utils.misc_utils import get_user, print_info
+from utils.misc import get_user, print_info
 from utils.run import run
 
 #: Files that some programs leave in the home directory

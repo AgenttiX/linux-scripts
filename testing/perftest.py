@@ -23,7 +23,7 @@ from install import apt
 from sysinfo.dump import tool_exists
 from testing import report, security
 from utils.download import download_file
-from utils.misc_utils import line_buffer_stdout, print_info
+from utils.misc import line_buffer_stdout, print_info
 from utils.root import alert_if_root
 from utils.run import run_interactive, run_tee
 
