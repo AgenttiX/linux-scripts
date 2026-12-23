@@ -7,18 +7,7 @@ import platform
 import re
 import shutil
 
-from sysinfo.common import (
-    PCI_ADDRESS,
-    driver_name,
-    format_bytes,
-    parse_int,
-    parse_lspci,
-    parse_size,
-    read_int,
-    read_text,
-    run_cmd,
-    split_pci_name,
-)
+from sysinfo.common import driver_name
 from sysinfo.gpu_tools import (
     parse_amd_smi,
     parse_kfd,
@@ -28,7 +17,11 @@ from sysinfo.gpu_tools import (
     vulkan_driver,
 )
 from sysinfo.models import GPUInfo
+from sysinfo.pci import PCI_ADDRESS, parse_lspci, split_pci_name
 from sysinfo.pcie import pcie_link
+from utils.read import parse_int, read_int, read_text
+from utils.run import run_cmd
+from utils.size import format_bytes, parse_size
 
 #: NVIDIA GPU codename prefixes
 NVIDIA_ARCHITECTURES: dict[str, str] = {

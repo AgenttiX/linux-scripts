@@ -5,7 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 import re
 
-from sysinfo.common import PCI_ADDRESS, read_int, read_text
+from sysinfo.pci import PCI_ADDRESS
+from utils.read import read_int, read_text
 
 #: PCIe link speeds in GT/s and the corresponding PCIe versions
 PCIE_GENERATIONS: dict[float, int] = {2.5: 1, 5.0: 2, 8.0: 3, 16.0: 4, 32.0: 5, 64.0: 6, 128.0: 7}

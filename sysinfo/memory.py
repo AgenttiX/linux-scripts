@@ -7,8 +7,11 @@ import os
 from pathlib import Path
 import re
 
-from sysinfo.common import dmi_value, format_bytes, parse_int, parse_size, read_text, run_cmd
+from sysinfo.common import dmi_value
 from sysinfo.models import MemoryInfo, MemoryModule
+from utils.read import parse_int, read_text
+from utils.run import run_cmd
+from utils.size import format_bytes, parse_size
 
 
 def edac_status() -> str | None:

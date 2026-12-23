@@ -7,8 +7,10 @@ from pathlib import Path
 import platform
 import typing as tp
 
-from sysinfo.common import compress_ranges, parse_cpu_list, parse_int, read_int, read_text, run_cmd
+from sysinfo.common import compress_ranges, parse_cpu_list
 from sysinfo.models import CoreGroup, CPUInfo
+from utils.read import parse_int, read_int, read_text
+from utils.run import run_cmd
 
 #: CPU parts of the "CPU implementer" 0x41 (Arm Ltd.) in /proc/cpuinfo
 ARM_CPU_PARTS: dict[int, str] = {

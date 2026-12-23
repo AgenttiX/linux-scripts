@@ -9,7 +9,9 @@ import shutil
 import typing as tp
 import xml.etree.ElementTree as ET
 
-from sysinfo.common import normalize_pci_address, parse_int, read_text, run_cmd
+from sysinfo.pci import normalize_pci_address
+from utils.read import parse_int, read_text
+from utils.run import run_cmd
 
 
 def parse_amd_smi() -> dict[str, dict[str, str]]:

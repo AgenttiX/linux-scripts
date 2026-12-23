@@ -87,3 +87,14 @@ class RunTestCase(unittest.TestCase):
                 assert run.run_tee([sys.executable, "-c", script], path, cwd=temp_dir) == 4
             assert path.read_bytes() == b"1\n2\n3"
             assert stdout.buffer.getvalue() == b"1\n2\n3"
+
+    def test_run_to_file(self) -> None:
+        """Only stdout is saved when stderr is excluded, and missing commands do not raise an error."""
+        command = ["sh", "-c", "echo out; echo err >&2; exit 3"]
+        for stderr, expected in ((True, b"out\nerr\n"), (False, b"out\n")):
+            with self.subTest(stderr=stderr), tempfile.TemporaryFile() as file:
+                assert run.run_to_file(command, file, stderr=stderr) == 3
+                file.seek(0)
+                assert file.read() == expected
+        with tempfile.TemporaryFile() as file:
+            assert run.run_to_file(["nonexistent-tool"], file) == 127

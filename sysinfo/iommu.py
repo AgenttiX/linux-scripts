@@ -17,7 +17,8 @@ import sys
 # Allow running this file directly as a script.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from sysinfo.common import PCI_ADDRESS, run_cmd
+from sysinfo.pci import PCI_ADDRESS
+from utils.run import run_cmd
 
 IOMMU_GROUPS_DIR: Path = Path("/sys/kernel/iommu_groups")
 

@@ -14,7 +14,7 @@ import platform
 import shlex
 import shutil
 
-from sysinfo.common import run_cmd, run_to_file
+from utils.run import run_cmd, run_to_file
 
 logger: logging.Logger = logging.getLogger(__name__)
 

@@ -6,6 +6,7 @@ Only the Python standard library is used, as this is also run with the system Py
 from collections.abc import Callable, Sequence
 import logging
 import os
+import shutil
 import subprocess as sp
 import sys
 import threading
@@ -130,6 +131,30 @@ def run(  # noqa: PLR0913
     return return_code
 
 
+def run_cmd(command: list[str], timeout: float = 15) -> str | None:
+    """Run a command and get its output.
+
+    :param command: command and its arguments
+    :param timeout: timeout in seconds
+    :return: stdout, or None if the command is not available or fails
+    """
+    if shutil.which(command[0]) is None:
+        logger.debug("Command not found: %s", command[0])
+        return None
+    try:
+        result = sp.run(
+            command, capture_output=True, text=True, timeout=timeout, check=False,
+            env={**os.environ, "LC_ALL": "C"},
+        )
+    except (OSError, sp.SubprocessError) as e:
+        logger.debug("Running %s failed: %s", command, e)
+        return None
+    if result.returncode != 0:
+        logger.debug("%s returned %d: %s", command, result.returncode, result.stderr.strip())
+        return None
+    return result.stdout
+
+
 def run_interactive(command: Sequence[str], check: bool = True, sudo: bool = False) -> int:
     """Run a command so that it uses the terminal directly.
 
@@ -199,3 +224,23 @@ def run_tee(
         return_code = _stream_output(command, file.write, cwd=cwd, sudo=sudo)
     logger.info("Return code: %s", return_code)
     return return_code
+
+
+def run_to_file(command: Sequence[str], file: tp.BinaryIO, stderr: bool = True) -> int:
+    """Run a command and write its output to a file.
+
+    Unlike with :func:`run_cmd`, there is no timeout, the locale is not changed,
+    and the output is saved even if the command fails.
+
+    :param command: command and its arguments
+    :param file: file opened in the binary mode
+    :param stderr: whether to write also stderr to the file instead of the terminal
+    :return: return code of the command, or 127 if it could not be started
+    """
+    # The command writes directly to the file descriptor.
+    file.flush()
+    try:
+        return sp.run(command, stdout=file, stderr=sp.STDOUT if stderr else None, check=False).returncode
+    except OSError as e:
+        logger.warning("Running %s failed: %s", command, e)
+        return 127

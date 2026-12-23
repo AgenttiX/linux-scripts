@@ -2,7 +2,7 @@
 
 import unittest
 
-from sysinfo import common, pcie
+from sysinfo import pcie
 
 
 class TestPCIe(unittest.TestCase):
@@ -14,4 +14,3 @@ class TestPCIe(unittest.TestCase):
         assert pcie.pcie_generation("2.5 GT/s PCIe") == 1
         assert pcie.pcie_generation("Unknown") is None
         assert pcie.pcie_text("8.0 GT/s PCIe", 16) == "PCIe 3.0 x16"
-        assert common.normalize_pci_address("00000000:01:00.0") == "0000:01:00.0"

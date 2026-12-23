@@ -8,8 +8,10 @@ import platform
 import re
 import shutil
 
-from sysinfo.common import dmi_value, read_text, run_cmd
+from sysinfo.common import dmi_value
 from sysinfo.models import BoardInfo, GPUInfo, OSInfo, SoftwareInfo
+from utils.read import read_text
+from utils.run import run_cmd
 
 
 def get_board_info() -> BoardInfo:

@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sysinfo.common import PCI_ADDRESS, driver_name, parse_lspci, read_text, split_pci_name
+from sysinfo.common import driver_name
 from sysinfo.models import NPUInfo
+from sysinfo.pci import PCI_ADDRESS, parse_lspci, split_pci_name
+from utils.read import read_text
 
 #: Kernel drivers of NPUs
 NPU_DRIVERS: frozenset[str] = frozenset({"amdxdna", "intel_vpu", "qaic", "rknpu", "rocket"})

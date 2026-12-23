@@ -19,6 +19,7 @@ import typing
 from pgp import pgp
 from utils.download import download
 from utils.files import write_file
+from utils.read import read_text
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -81,7 +82,7 @@ class SystemInfo:
             This is needed when running with sudo, as sudo does not preserve ``XDG_CURRENT_DESKTOP``.
         :return: system information
         """
-        cpuinfo = _read_text(CPUINFO_PATH)
+        cpuinfo = read_text(CPUINFO_PATH) or ""
         is_physical = "hypervisor" not in cpuinfo
         if desktop_env is None:
             desktop_env = os.environ.get("XDG_CURRENT_DESKTOP", "")
@@ -89,28 +90,16 @@ class SystemInfo:
         return cls(
             arch=ARCHITECTURES.get(machine, machine),
             chassis=detect_chassis(
-                machine_info=_read_text(MACHINE_INFO_PATH),
-                dmi_chassis_type=_read_text(DMI_CHASSIS_TYPE_PATH),
+                machine_info=read_text(MACHINE_INFO_PATH) or "",
+                dmi_chassis_type=read_text(DMI_CHASSIS_TYPE_PATH) or "",
                 is_physical=is_physical,
             ),
             desktop_env=desktop_env,
             has_intel_cpu="GenuineIntel" in cpuinfo,
             has_nvidia_gpu=command_exists("nvidia-smi"),
             is_physical=is_physical,
-            os_release=parse_os_release(_read_text(OS_RELEASE_PATH)),
+            os_release=parse_os_release(read_text(OS_RELEASE_PATH) or ""),
         )
-
-
-def _read_text(path: pathlib.Path) -> str:
-    """Read a text file, or return an empty string if it cannot be read.
-
-    :param path: path of the file
-    :return: contents of the file
-    """
-    try:
-        return path.read_text()
-    except OSError:
-        return ""
 
 
 def add_common_args(parser: argparse.ArgumentParser) -> None:
