@@ -21,7 +21,7 @@ The scripts are grouped in folders based on the software or topic they are relat
   - Steam Frame (VR headset): where relevant and feasible
     (ARM64, SteamOS, based on Arch Linux, KDE Plasma, read-only root partition, package installation primarily with Flatpak)
 - Keep backwards compatibility with Ubuntu 24.04 where feasible.
-- Python version: 3.12+
+- Python version: 3.14+
 
 ## General instructions
 - Prefer solutions that are highly secure.
@@ -36,7 +36,7 @@ The scripts are grouped in folders based on the software or topic they are relat
 - You may commit directly on the `master` branch. Don't push unless the user explicitly asks you to.
 
 ## Code style
-- Use Python 3.12+ type hints in Python scripts where possible.
+- Use Python 3.14+ type hints in Python scripts where possible.
 - Prefer modern coding practices. You may use `__future__` imports.
 - Prefer to organize modules alphabetically (ignoring the leading underscores)
   with constants first, then classes, and then functions.
