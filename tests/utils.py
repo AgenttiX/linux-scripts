@@ -8,6 +8,7 @@ import types
 REPO_PATH = pathlib.Path(__file__).resolve().parent.parent
 GIT_ZSH = REPO_PATH / "zsh" / "custom" / "git.zsh"
 KILL_ZSH = REPO_PATH / "zsh" / "custom" / "kill.zsh"
+SUDO_ZSH = REPO_PATH / "zsh" / "custom" / "sudo.zsh"
 UTILS_ZSH = REPO_PATH / "zsh" / "custom" / "utils.zsh"
 
 

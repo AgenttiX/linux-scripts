@@ -279,11 +279,6 @@ alias rtfm="man"
 
 alias screeni="screen -rD || screen"
 
-# Fun sudo aliases
-alias fuck="sudo"
-alias fucking="sudo"
-alias please="sudo"
-
 # Google Translate
 alias translate="ddg \!translate ${@}"
 
