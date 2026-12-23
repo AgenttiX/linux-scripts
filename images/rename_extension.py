@@ -1,9 +1,13 @@
 """Edit the file extensions of images."""
 
 import os.path
+import pathlib
 import shutil
+import sys
 
-import img_utils
+# Allow running this file directly as a script.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from images.img_utils import find_files_recursive
 
 
 def rename_extension(source: str) -> None:
@@ -11,7 +15,7 @@ def rename_extension(source: str) -> None:
 
     :param source: source folder, which is searched recursively
     """
-    files = img_utils.find_files_recursive(source, "*.jpg") + img_utils.find_files_recursive(source, "*.rw2")
+    files = find_files_recursive(source, "*.jpg") + find_files_recursive(source, "*.rw2")
     for path in files:
         filename, extension = os.path.splitext(path)
         new_path = f"{filename}{extension.upper()}"

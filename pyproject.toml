@@ -92,8 +92,7 @@ show_missing = true
 branch = true
 
 [tool.pyrefly]
-# Some scripts import modules from their own directory.
-search-path = [".", "android", "images"]
+search-path = ["."]
 
 [tool.pytest.ini_options]
 addopts = [

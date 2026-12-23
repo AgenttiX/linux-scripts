@@ -3,9 +3,13 @@
 import datetime
 import pathlib
 import shutil
+import sys
 
 import exif
-import img_utils
+
+# Allow running this file directly as a script.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from images.img_utils import find_files_recursive, get_timestamp
 
 
 def filter_by_timeframe(
@@ -26,7 +30,7 @@ def filter_by_timeframe(
     for i, path in enumerate(files):
         with open(path, "rb") as file:
             img = exif.Image(file)
-            dt = img_utils.get_timestamp(img)
+            dt = get_timestamp(img)
             if dt is not None and start < dt < end:
                 print(f"Match ({i}/{count}):", path)
                 filtered.append(path)
@@ -41,7 +45,7 @@ def copy_timeframe(source: str, target: str, start: datetime.datetime, end: date
     :param start: start of the time range (exclusive)
     :param end: end of the time range (exclusive)
     """
-    files = img_utils.find_files_recursive(source, "*.jpg") + img_utils.find_files_recursive(source, "*.rw2")
+    files = find_files_recursive(source, "*.jpg") + find_files_recursive(source, "*.rw2")
     filtered = filter_by_timeframe(files, start, end)
     count = len(filtered)
     for i, path in enumerate(filtered):

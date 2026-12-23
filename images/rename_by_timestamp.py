@@ -1,10 +1,15 @@
 """Rename images by their timestamp."""
 
 import os.path
+import pathlib
 import shutil
+import sys
 
 import exif
-import img_utils
+
+# Allow running this file directly as a script.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from images.img_utils import find_files_recursive, get_timestamp
 
 
 def rename_by_time(source: str, target: str) -> None:
@@ -16,13 +21,13 @@ def rename_by_time(source: str, target: str) -> None:
     :param target: target folder
     :raises FileExistsError: if there are too many images with the same timestamp
     """
-    files = img_utils.find_files_recursive(source, "*.jpg") + img_utils.find_files_recursive(source, "*.rw2")
+    files = find_files_recursive(source, "*.jpg") + find_files_recursive(source, "*.rw2")
     count = len(files)
 
     for i, path in enumerate(files):
         with open(path, "rb") as file:
             img = exif.Image(file)
-            ts = img_utils.get_timestamp(img)
+            ts = get_timestamp(img)
             if ts is None:
                 continue
             time_str = ts.strftime("%Y-%m-%d_%H-%M-%S")

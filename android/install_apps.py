@@ -3,7 +3,12 @@
 # from adb import adb_commands
 # from gplaydl import gplaydl
 
-import android_tools as tools
+import pathlib
+import sys
+
+# Allow running this file directly as a script.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from android.android_tools import download_multi, download_play_multi
 
 ADVANCED_APPS = [
     "com.termux",
@@ -79,7 +84,7 @@ TESTING_APPS = [
 
 def main() -> None:
     """Download the apps."""
-    tools.download_multi(DIRECT_APPS)
+    download_multi(DIRECT_APPS)
     app_types = [
         BACKUP_APPS,
         ADVANCED_APPS,
@@ -88,16 +93,16 @@ def main() -> None:
         TESTING_APPS
     ]
     for apps in app_types:
-        tools.download_play_multi(apps)
+        download_play_multi(apps)
 
     # device = gplaydl.devicecode
     # gplaydl.devicecode = "BRAVIA_ATV2"
-    # tools.download_play_multi(TV_APPS)
+    # download_play_multi(TV_APPS)
     # gplaydl.devicecode = device
 
     # TODO: The app installation has not been tested yet
     # device = adb_commands.AdbCommands()
-    # device.ConnectDevice(rsa_keys=[tools.SIGNER])
+    # device.ConnectDevice(rsa_keys=[SIGNER])
     # install_default_apps(device)
 
 

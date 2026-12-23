@@ -1,9 +1,13 @@
 """Rename images with a running number."""
 
 import os.path
+import pathlib
 import shutil
+import sys
 
-import img_utils
+# Allow running this file directly as a script.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from images.img_utils import find_files_recursive
 
 
 def rename_running_number(source: str, target: str, prefix: str, start: int) -> None:
@@ -14,7 +18,7 @@ def rename_running_number(source: str, target: str, prefix: str, start: int) -> 
     :param prefix: prefix of the new file names
     :param start: first running number
     """
-    files = sorted(img_utils.find_files_recursive(source, "*.jpg"))
+    files = sorted(find_files_recursive(source, "*.jpg"))
     count = len(files)
     for i, path in enumerate(files):
         print(f"Copying image {i}/{count}")
