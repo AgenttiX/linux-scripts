@@ -18,7 +18,9 @@ import time
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from install import apt
-from utils.misc_utils import DiskInfo, MountInfo, line_buffer_stdout, print_info, run_live
+from utils.info import DiskInfo, MountInfo
+from utils.misc_utils import line_buffer_stdout, print_info
+from utils.run import run_live
 
 logger: logging.Logger = logging.getLogger(__name__)
 

@@ -18,7 +18,8 @@ SCRIPT_DIR: str = os.path.dirname(os.path.abspath(__file__))
 REPO_DIR: str = os.path.dirname(SCRIPT_DIR)
 LOG_DIR: str = os.path.join(REPO_DIR, "logs")
 sys.path.insert(0, REPO_DIR)
-from utils import misc_utils as utils  # noqa: E402
+from utils.misc_utils import print_info  # noqa: E402
+from utils.run import run  # noqa: E402
 
 logger: logging.Logger = logging.getLogger(__name__)
 logging.basicConfig(
@@ -39,10 +40,10 @@ def main() -> None:
 
     pool = f'{eth["Scheme"]}://{eth["Address"]}@{eth["Hostname"]}:{eth["Port"]}'
     # TODO: the device listing output does not get redirected properly
-    utils.print_info("Ethminer devices:")
-    utils.run([os.path.join(SCRIPT_DIR, "ethminer", "ethminer"), "--list-devices"])
-    utils.print_info("Starting ethminer")
-    utils.run([os.path.join(SCRIPT_DIR, "ethminer", "ethminer"), "-P", pool])
+    print_info("Ethminer devices:")
+    run([os.path.join(SCRIPT_DIR, "ethminer", "ethminer"), "--list-devices"])
+    print_info("Starting ethminer")
+    run([os.path.join(SCRIPT_DIR, "ethminer", "ethminer"), "-P", pool])
 
 
 if __name__ == "__main__":

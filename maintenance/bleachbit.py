@@ -7,7 +7,8 @@ import os
 import shutil
 import subprocess as sp
 
-from utils.misc_utils import print_info, run_interactive
+from utils.misc_utils import print_info
+from utils.run import run_interactive
 
 logger: logging.Logger = logging.getLogger(__name__)
 

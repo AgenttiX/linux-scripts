@@ -13,7 +13,9 @@ import sys
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from maintenance import bleachbit, cleanup, common, disks, packages, scanners
-from utils.misc_utils import alert_if_not_root, print_info, run
+from utils.misc_utils import print_info
+from utils.root import alert_if_not_root
+from utils.run import run
 
 logger: logging.Logger = logging.getLogger(__name__)
 

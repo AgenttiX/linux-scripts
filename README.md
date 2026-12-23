@@ -61,7 +61,7 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
 - `tests`: Unit tests for the scripts in this repository
 - `tmux`: tmux terminal multiplexer configs
 - `usbip`: USB/IP configs for passing USB devices over IP
-- `utils`: Shared Python utilities for the scripts, e.g. `utils/misc_utils.py` and `utils/download.py`
+- `utils`: Shared Python utilities for the scripts, e.g. `utils/run.py` for running commands and `utils/download.py`
 - `virtualbox`: VirtualBox maintenance scripts
 - `vscodium`: VSCodium configs for e.g. SSH remoting
 - `wacom`: Custom script for configuring Wacom tablets.

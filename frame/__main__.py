@@ -15,7 +15,8 @@ import sys
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from frame import disable_powersave, set_regdomain
-from utils.misc_utils import print_info, rerun_as_root
+from utils.misc_utils import print_info
+from utils.root import rerun_as_root
 
 
 def main(argv: Sequence[str] | None = None) -> None:

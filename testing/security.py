@@ -17,7 +17,9 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from git import pull
 from utils.download import download_file
-from utils.misc_utils import alert_if_root, line_buffer_stdout, print_info, run_interactive, run_tee
+from utils.misc_utils import line_buffer_stdout, print_info
+from utils.root import alert_if_root
+from utils.run import run_interactive, run_tee
 
 logger: logging.Logger = logging.getLogger(__name__)
 

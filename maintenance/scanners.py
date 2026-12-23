@@ -2,7 +2,8 @@
 
 import shutil
 
-from utils.misc_utils import print_info, run
+from utils.misc_utils import print_info
+from utils.run import run
 
 #: freshclam return codes when freshclam is already running
 FRESHCLAM_RET_RUNNING: tuple[int, ...] = (2, 62)

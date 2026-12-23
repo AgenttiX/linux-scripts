@@ -4,7 +4,8 @@ import pathlib
 import shutil
 
 from maintenance.common import REPO_DIR
-from utils.misc_utils import is_virtual, print_info, run, yes_or_no
+from utils.misc_utils import is_virtual, print_info, yes_or_no
+from utils.run import run
 
 MDSTAT_PATH: pathlib.Path = pathlib.Path("/proc/mdstat")
 #: The directory /var/tmp is used instead of /tmp, as the latter may be on a ramdisk or a separate partition.

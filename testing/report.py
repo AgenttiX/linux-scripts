@@ -23,7 +23,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from install import apt
 from sysinfo import dump
 from testing import security
-from utils.misc_utils import alert_if_root, line_buffer_stdout, print_info, run_interactive
+from utils.misc_utils import line_buffer_stdout, print_info
+from utils.root import alert_if_root
+from utils.run import run_interactive
 
 logger: logging.Logger = logging.getLogger(__name__)
 

@@ -36,7 +36,8 @@ from Xlib.protocol.rq import DictWrapper
 REPO_DIR: str = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
 
-from utils import misc_utils as utils  # noqa: E402
+from utils.root import alert_if_root  # noqa: E402
+from utils.run import run  # noqa: E402
 
 XSETWACOM: str = "/usr/bin/xsetwacom"
 
@@ -122,7 +123,7 @@ class Device:
 
         :return: list of devices
         """
-        _ret_code, lst = utils.run([XSETWACOM, "--list", "devices"], get_output=True, print_output=False)
+        _ret_code, lst = run([XSETWACOM, "--list", "devices"], get_output=True, print_output=False)
         props = [[elem.strip() for elem in line.split("\t")] for line in lst]
         return [Device(
             name=line[0],
@@ -136,7 +137,7 @@ class Device:
 
         :param args: setting name and values, which will be converted to strings
         """
-        utils.run([XSETWACOM, "set", self.name] + [str(arg) for arg in args])
+        run([XSETWACOM, "set", self.name] + [str(arg) for arg in args])
 
     def get_all_settings(self) -> list[list[str]]:
         """Get all settings of the device.
@@ -145,7 +146,7 @@ class Device:
         """
         return [
             shlex.split(line)[3:] for line in
-            utils.run(
+            run(
                 [XSETWACOM, "-s", "get", self.name, "all"],
                 get_output=True, print_output=False)[1]
             if not line.endswith("does not exist on device.")
@@ -239,7 +240,7 @@ def get_devices() -> list[str]:
 
     :return: output lines of xsetwacom
     """
-    return utils.run([XSETWACOM, "--list"], get_output=True, print_output=False)[1]
+    return run([XSETWACOM, "--list"], get_output=True, print_output=False)[1]
 
 
 def get_display_info(name: str = ":0") -> dict[str, tuple[int, int]]:
@@ -289,7 +290,7 @@ def script(use_big: bool = True) -> None:
     :param use_big: whether to map the tablet to the ultrawide monitor if it's connected
     """
     logger.info("Running Wacom script")
-    utils.alert_if_root(fail=True)
+    alert_if_root(fail=True)
     set_x11_environment_variables()
 
     # Add the name of your tablet here.
