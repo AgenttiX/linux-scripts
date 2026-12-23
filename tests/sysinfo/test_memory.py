@@ -97,3 +97,13 @@ class TestMemory(unittest.TestCase):
         modules = [module("DIMM 0", "P0 CHANNEL A"), module("DIMM 0", "P0 CHANNEL B")]
         expected = "2 x 16 GiB Kingston KF556C40-16, DDR5-5600, DIMM, single-rank, non-ECC"
         assert memory.memory_module_summary(modules) == [expected]
+
+
+class TestReadMeminfo(unittest.TestCase):
+    """Tests for reading /proc/meminfo."""
+
+    def test_read_meminfo(self) -> None:
+        """The values are converted to bytes, and the fields that are not sizes are ignored."""
+        text = "MemTotal:       2 kB\nActive(anon):  1 kB\nHugePages_Total:   5"
+        with mock.patch.object(memory, "read_text", return_value=text):
+            assert memory.read_meminfo() == {"MemTotal": 2048, "Active(anon)": 1024}

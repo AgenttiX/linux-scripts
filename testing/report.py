@@ -10,7 +10,6 @@ Usage: ``./testing/report.py [arguments]``, or ``python3 -m testing.report [argu
 """
 
 import argparse
-import io
 import logging
 import pathlib
 import platform
@@ -21,9 +20,10 @@ import time
 
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from install import apt
 from sysinfo import dump
 from testing import security
-from utils.misc_utils import alert_if_root, print_info, run_interactive
+from utils.misc_utils import alert_if_root, line_buffer_stdout, print_info, run_interactive
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -72,17 +72,6 @@ def create_archive(directory: pathlib.Path, timestamp: str) -> pathlib.Path:
     return path
 
 
-def install_dependencies() -> None:
-    """Install the reporting tools with apt."""
-    if shutil.which("apt") is None:
-        print_info("The command \"apt\" was not found. Using only the tools that are already installed.")
-        return
-    print_info("Updating package lists.")
-    run_interactive(["apt", "update"], sudo=True)
-    print_info("Installing dependencies.")
-    run_interactive(["apt", "install", *DEPENDENCIES], sudo=True)
-
-
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse the command-line arguments.
 
@@ -127,17 +116,12 @@ def main(argv: list[str] | None = None, directory: pathlib.Path = security.REPOR
     """
     args = parse_args(argv)
     alert_if_root(fail=True)
-    if isinstance(sys.stdout, io.TextIOWrapper):
-        # Keep the messages in order with the output of the commands when the output is piped.
-        sys.stdout.reconfigure(line_buffering=True)
+    line_buffer_stdout()
     timestamp = time.strftime("%Y-%m-%d_%H-%M-%S")
 
     # This has to be checked before installing the dependencies.
     sensors_installed = shutil.which("sensors") is not None
-    try:
-        install_dependencies()
-    except subprocess.CalledProcessError as e:
-        raise SystemExit(f"Installing the dependencies failed: {e}") from e
+    apt.install(DEPENDENCIES, update=True)
     if not args.no_security:
         security.install_scanners()
     configure_sensors(already_installed=sensors_installed)

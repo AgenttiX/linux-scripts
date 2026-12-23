@@ -34,9 +34,8 @@ def get_memory_info(notes: list[str]) -> MemoryInfo:
     :param notes: list to which notes about missing information are appended
     :return: RAM information
     """
-    meminfo = read_text("/proc/meminfo") or ""
-    match = re.search(r"^MemTotal:\s+(\d+) kB", meminfo, re.MULTILINE)
-    visible = format_bytes(int(match.group(1)) * 1024) if match else None
+    total = read_meminfo().get("MemTotal")
+    visible = format_bytes(total) if total is not None else None
 
     modules, array_ecc, slots = memory_from_udev()
     source = "udev database (SMBIOS)" if modules else None
@@ -274,3 +273,12 @@ def memory_type(modules: Sequence[MemoryModule]) -> str | None:
     unbuffered = any("Unbuffered" in d or "Unregistered" in d for d in details)
     suffix = " registered" if registered else " unbuffered" if unbuffered else ""
     return ", ".join(f"{t}{suffix}" if t.startswith("DDR") else t for t in types)
+
+
+def read_meminfo() -> dict[str, int]:
+    """Read the memory usage from /proc/meminfo.
+
+    :return: field name, e.g. "MemFree" -> number of bytes
+    """
+    matches = re.findall(r"^(\S+):\s+(\d+) kB$", read_text("/proc/meminfo") or "", re.MULTILINE)
+    return {name: int(value) * 1024 for name, value in matches}

@@ -3,7 +3,6 @@
 import contextlib
 import io
 import pathlib
-import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -23,8 +22,8 @@ class ReportTestCase(unittest.TestCase):
         self.enterContext(mock.patch.object(report, "alert_if_root"))
         self.run_interactive: mock.MagicMock = self.enterContext(
             mock.patch.object(report, "run_interactive", return_value=0))
-        self.which: mock.MagicMock = self.enterContext(
-            mock.patch.object(report.shutil, "which", return_value="/usr/bin/tool"))
+        self.enterContext(mock.patch.object(report.shutil, "which", return_value="/usr/bin/tool"))
+        self.install: mock.MagicMock = self.enterContext(mock.patch.object(report.apt, "install"))
         self.steps: mock.Mock = mock.Mock()
         self.enterContext(mock.patch.multiple(
             report.dump, write_basic_info=self.steps.basic,
@@ -39,12 +38,6 @@ class ReportTestCase(unittest.TestCase):
         report.configure_sensors(already_installed=False)
         assert mock.call(["sensors-detect"], check=False, sudo=True) in self.run_interactive.call_args_list
 
-    def test_install_dependencies_no_apt(self) -> None:
-        """Nothing is installed on systems without apt."""
-        self.which.return_value = None
-        report.install_dependencies()
-        self.run_interactive.assert_not_called()
-
     def test_main(self) -> None:
         """All the steps are run in order, and the scanners are run between the root and user parts."""
         report.main([], directory=self.directory)
@@ -56,7 +49,7 @@ class ReportTestCase(unittest.TestCase):
         assert pathlib.Path(archive[-2]).parent == self.directory.parent
 
     def test_main_flags(self) -> None:
-        """The security scanners and the archive can be disabled, as is done by perftest.sh."""
+        """The security scanners and the archive can be disabled, as is done by perftest.py."""
         report.main(["--no-report", "--no-security"], directory=self.directory)
         assert [call[0] for call in self.steps.mock_calls] == ["basic", "root", "user"]
         assert not any(call.args[0][0] == "7zr" for call in self.run_interactive.call_args_list)
@@ -65,7 +58,7 @@ class ReportTestCase(unittest.TestCase):
         """Old results are kept if installing the dependencies fails."""
         self.directory.mkdir()
         (self.directory / "old.txt").touch()
-        self.run_interactive.side_effect = subprocess.CalledProcessError(1, ["apt"])
+        self.install.side_effect = SystemExit
         with pytest.raises(SystemExit):
             report.main([], directory=self.directory)
         assert (self.directory / "old.txt").exists()

@@ -9,7 +9,6 @@ in the repository directory.
 """
 
 import argparse
-import io
 import logging
 import pathlib
 import sys
@@ -18,7 +17,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from git import pull
 from utils.download import download_file
-from utils.misc_utils import alert_if_root, print_info, run_interactive, run_tee
+from utils.misc_utils import alert_if_root, line_buffer_stdout, print_info, run_interactive, run_tee
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -90,9 +89,7 @@ def main(argv: list[str] | None = None) -> None:
         help="directory for lynis.txt and linpeas.txt (default: %(default)s). Its other contents are kept.")
     args = parser.parse_args(argv)
     alert_if_root(fail=True)
-    if isinstance(sys.stdout, io.TextIOWrapper):
-        # Keep the messages in order with the output of the commands when the output is piped.
-        sys.stdout.reconfigure(line_buffering=True)
+    line_buffer_stdout()
     # Lynis is run in a different working directory.
     directory = args.output.resolve()
     directory.mkdir(parents=True, exist_ok=True)
