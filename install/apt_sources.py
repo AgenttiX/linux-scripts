@@ -12,6 +12,8 @@ import tempfile
 # The repository directory has to be first, as this directory contains install.py, which would shadow the package.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from install import utils
+from utils.download import download_file
+from utils.files import write_file
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -65,7 +67,7 @@ class AptSource:
         logger.info("Configuring the %s repository.", self.name)
         if self.key_url is not None:
             utils.download_gpg_key(self.key_url, self.signed_by)
-        utils.write_file(self.path, self.render())
+        write_file(self.path, self.render())
 
 
 def get_ppas(info: utils.SystemInfo) -> list[str]:
@@ -209,8 +211,8 @@ def setup_claude_desktop() -> None:
     """
     logger.info("Configuring the Claude Desktop repository.")
     key_path = SHARE_KEYRINGS_DIR / "claude-desktop-archive-keyring.asc"
-    utils.download_file("https://downloads.claude.ai/claude-desktop/key.asc", key_path)
-    utils.write_file(
+    download_file("https://downloads.claude.ai/claude-desktop/key.asc", key_path)
+    write_file(
         APT_SOURCES_DIR / "claude-desktop.list",
         f"deb [arch=amd64,arm64 signed-by={key_path}] "
         "https://downloads.claude.ai/claude-desktop/apt/stable stable main\n",
@@ -250,7 +252,7 @@ def setup_sources(info: utils.SystemInfo, assume_yes: bool = False) -> None:
         # Allow the unprivileged _apt user to read the package.
         temp_path.chmod(0o755)
         version_id = info.os_release["VERSION_ID"]
-        deb_path = utils.download_file(
+        deb_path = download_file(
             f"https://packages.microsoft.com/config/ubuntu/{version_id}/packages-microsoft-prod.deb",
             temp_path / "packages-microsoft-prod.deb",
         )

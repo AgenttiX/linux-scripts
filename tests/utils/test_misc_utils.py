@@ -1,7 +1,11 @@
 """Tests for ./utils/misc_utils.py."""
 
+import contextlib
+import io
+import pathlib
 import subprocess
 import sys
+import tempfile
 import unittest
 
 import pytest
@@ -47,3 +51,14 @@ class UtilsTestCase(unittest.TestCase):
         ret, output = utils.run(["echo", "test"], get_output=True, print_output=False)
         assert ret == 0
         assert output == ["test"]
+
+    def test_run_tee(self) -> None:
+        """Check that stdout and stderr are both shown and saved in order, and the return code is returned."""
+        script = "import sys; print(1, flush=True); print(2, file=sys.stderr); print(3, end=''); sys.exit(4)"
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir) / "out.txt"
+            stdout = io.TextIOWrapper(io.BytesIO())
+            with contextlib.redirect_stdout(stdout):
+                assert utils.run_tee([sys.executable, "-c", script], path, cwd=temp_dir) == 4
+            assert path.read_bytes() == b"1\n2\n3"
+            assert stdout.buffer.getvalue() == b"1\n2\n3"

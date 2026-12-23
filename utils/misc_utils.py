@@ -265,6 +265,40 @@ def run_interactive(command: Sequence[str], check: bool = True, sudo: bool = Fal
     return return_code
 
 
+def run_tee(
+        command: Sequence[str],
+        path: str | os.PathLike[str],
+        *,
+        cwd: str | os.PathLike[str] | None = None,
+        sudo: bool = False) -> int:
+    """Run a command so that its output is both shown on the terminal and saved to a file.
+
+    The output is forwarded as it arrives instead of line by line, so that prompts are visible,
+    and the command can read the answers from the terminal.
+
+    :param command: command and its arguments
+    :param path: file to save the stdout and stderr of the command to
+    :param cwd: working directory for the command
+    :param sudo: run the command as sudo if not already root
+    :return: return code of the command
+    :raises RuntimeError: if the output of the process could not be captured
+    """
+    command = list(command)
+    if sudo and os.geteuid() != 0:
+        command = ["sudo", *command]
+    logger.info("Running %s with output to %s", command, path)
+    sys.stdout.flush()
+    with open(path, "wb") as file, sp.Popen(command, cwd=cwd, stdout=sp.PIPE, stderr=sp.STDOUT) as process:
+        if process.stdout is None:
+            raise RuntimeError("Failed to capture the output of the process.")
+        while chunk := os.read(process.stdout.fileno(), 65536):
+            file.write(chunk)
+            sys.stdout.buffer.write(chunk)
+            sys.stdout.buffer.flush()
+    logger.info("Return code: %s", process.returncode)
+    return process.returncode
+
+
 def yes_or_no() -> bool:
     """Ask the user a yes/no question.
 

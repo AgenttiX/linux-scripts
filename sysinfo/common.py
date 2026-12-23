@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 import logging
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess as sp
+from typing import BinaryIO
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -203,6 +204,26 @@ def run_cmd(command: list[str], timeout: float = 15) -> str | None:
         logger.debug("%s returned %d: %s", command, result.returncode, result.stderr.strip())
         return None
     return result.stdout
+
+
+def run_to_file(command: Sequence[str], file: BinaryIO, stderr: bool = True) -> int:
+    """Run a command and write its output to a file.
+
+    Unlike with :func:`run_cmd`, there is no timeout, the locale is not changed,
+    and the output is saved even if the command fails.
+
+    :param command: command and its arguments
+    :param file: file opened in the binary mode
+    :param stderr: whether to write also stderr to the file instead of the terminal
+    :return: return code of the command, or 127 if it could not be started
+    """
+    # The command writes directly to the file descriptor.
+    file.flush()
+    try:
+        return sp.run(command, stdout=file, stderr=sp.STDOUT if stderr else None, check=False).returncode
+    except OSError as e:
+        logger.warning("Running %s failed: %s", command, e)
+        return 127
 
 
 def split_pci_name(device: str | None) -> tuple[str | None, str | None]:

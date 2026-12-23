@@ -49,11 +49,16 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
 - `sysinfo`: Prints the hardware and OS details needed for a performance testing report.
   Run `./sysinfo/__main__.py` (or `python3 -m sysinfo`). Add `--json` for JSON output and a file name to save it.
   Run with sudo to get the RAM details that are not available without root access.
-- `testing`: Performance and reliability testing scripts
+  `sysinfo/dump.py` saves the raw output of various system information tools for `testing/report.py`.
+- `testing`: Performance and reliability testing scripts.
+  Run `./testing/report.py` (or `python3 -m testing.report`) as a normal user to collect system information
+  and the results of the Lynis and LinPEAS security scanners to a `.7z` archive.
+  Add `--no-security` to skip the scanners and `--no-report` to skip creating the archive.
+  Run `./testing/security.py` to run only the security scanners.
 - `tests`: Unit tests for the scripts in this repository
 - `tmux`: tmux terminal multiplexer configs
 - `usbip`: USB/IP configs for passing USB devices over IP
-- `utils`: Shared Python utilities for the scripts, e.g. `utils/misc_utils.py`
+- `utils`: Shared Python utilities for the scripts, e.g. `utils/misc_utils.py`, `utils/download.py` and `utils/files.py`
 - `virtualbox`: VirtualBox maintenance scripts
 - `vscodium`: VSCodium configs for e.g. SSH remoting
 - `wacom`: Custom script for configuring Wacom tablets.

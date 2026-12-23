@@ -11,6 +11,7 @@ import sys
 # The repository directory has to be first, as this directory contains install.py, which would shadow the package.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from install import utils
+from utils.files import write_file
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -55,7 +56,7 @@ def fix_unprivileged_userns() -> None:
         if profile_path.is_file() and profile_path.read_text() == profile:
             continue
         logger.info("Allowing %s to create user namespaces.", name)
-        utils.write_file(profile_path, profile)
+        write_file(profile_path, profile)
         changed = True
     if changed:
         utils.run(["systemctl", "reload", "apparmor"])

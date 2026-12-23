@@ -11,6 +11,7 @@ import tempfile
 # The repository directory has to be first, as this directory contains install.py, which would shadow the package.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from install import dpkg, utils
+from utils.download import download_file
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -120,7 +121,7 @@ def download_external_debs(
     paths = []
     for package, url in get_external_debs(info, installed):
         logger.info("Adding %s to the installation list.", package)
-        paths.append(utils.download_file(url, directory / url.rsplit("/", 1)[-1]))
+        paths.append(download_file(url, directory / url.rsplit("/", 1)[-1]))
     return paths
 
 

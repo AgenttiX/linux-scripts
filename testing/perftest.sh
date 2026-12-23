@@ -10,7 +10,7 @@ SCRIPT_DIR="$( cd "$( dirname "${SCRIPT_PATH}" )" &> /dev/null && pwd )"
 DIR="${SCRIPT_DIR}/report"
 
 # This already runs apt update
-source ./report.sh --no-report --no-security
+"${SCRIPT_DIR}/report.py" --no-report --no-security
 
 # Installers
 

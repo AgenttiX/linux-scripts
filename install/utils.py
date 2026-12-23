@@ -14,13 +14,11 @@ import pathlib
 import platform
 import shutil
 import subprocess
-import tempfile
 import typing
-import urllib.error
-import urllib.parse
-import urllib.request
 
 from pgp import pgp
+from utils.download import download
+from utils.files import write_file
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -48,10 +46,8 @@ CHASSIS_TYPES = {
 }
 CPUINFO_PATH: pathlib.Path = pathlib.Path("/proc/cpuinfo")
 DMI_CHASSIS_TYPE_PATH: pathlib.Path = pathlib.Path("/sys/class/dmi/id/chassis_type")
-DOWNLOAD_TIMEOUT = 60
 MACHINE_INFO_PATH: pathlib.Path = pathlib.Path("/etc/machine-info")
 OS_RELEASE_PATH: pathlib.Path = pathlib.Path("/etc/os-release")
-USER_AGENT = "linux-scripts-installer"
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,17 +99,6 @@ class SystemInfo:
             is_physical=is_physical,
             os_release=parse_os_release(_read_text(OS_RELEASE_PATH)),
         )
-
-
-class _HTTPSOnlyRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Redirect handler that refuses redirects to insecure URLs."""
-
-    @typing.override
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        """Refuse the redirect if the new URL does not use HTTPS."""
-        if urllib.parse.urlparse(newurl).scheme != "https":
-            raise urllib.error.HTTPError(newurl, code, f"Refusing an insecure redirect to {newurl}", headers, fp)
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def _read_text(path: pathlib.Path) -> str:
@@ -168,36 +153,6 @@ def detect_chassis(machine_info: str, dmi_chassis_type: str, is_physical: bool) 
         return CHASSIS_TYPES.get(int(dmi_chassis_type), "")
     except ValueError:
         return ""
-
-
-def download(url: str) -> bytes:
-    """Download a file over HTTPS.
-
-    :param url: URL of the file
-    :return: content of the file
-    :raises ValueError: if the URL does not use HTTPS
-    """
-    if urllib.parse.urlparse(url).scheme != "https":
-        raise ValueError(f"Refusing to download over an insecure connection: {url}")
-    logger.info("Downloading %s", url)
-    # The default SSL context verifies the certificates.
-    opener = urllib.request.build_opener(_HTTPSOnlyRedirectHandler)
-    # Some servers reject the default Python-urllib user agent.
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with opener.open(request, timeout=DOWNLOAD_TIMEOUT) as response:
-        return response.read()
-
-
-def download_file(url: str, path: pathlib.Path, mode: int = 0o644) -> pathlib.Path:
-    """Download a file over HTTPS and save it.
-
-    :param url: URL of the file
-    :param path: path to save the file to
-    :param mode: file permissions
-    :return: path of the saved file
-    """
-    write_file(path, download(url), mode=mode)
-    return path
 
 
 def download_gpg_key(url: str, path: pathlib.Path) -> None:
@@ -273,23 +228,3 @@ def run(
 def setup_logging() -> None:
     """Configure logging for the installation scripts."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-
-
-def write_file(path: pathlib.Path, content: str | bytes, mode: int = 0o644) -> None:
-    """Write a file atomically with the given permissions.
-
-    :param path: path of the file
-    :param content: content of the file
-    :param mode: file permissions
-    """
-    data = content.encode() if isinstance(content, str) else content
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, temp_path = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
-    try:
-        with os.fdopen(fd, "wb") as file:
-            file.write(data)
-        os.chmod(temp_path, mode)
-        os.replace(temp_path, path)
-    except BaseException:
-        pathlib.Path(temp_path).unlink(missing_ok=True)
-        raise

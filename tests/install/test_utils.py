@@ -1,14 +1,6 @@
 """Tests for ./install/utils.py."""
 
-import http.client
-import io
-import pathlib
-import tempfile
 import unittest
-import urllib.error
-import urllib.request
-
-import pytest
 
 from install import utils as install_utils
 from tests.install.helpers import HEADLESS_VM, KDE_LAPTOP
@@ -31,33 +23,6 @@ class InstallUtilsTestCase(unittest.TestCase):
         assert install_utils.parse_os_release(text) == {
             "NAME": "Ubuntu", "VERSION_ID": "26.04", "VERSION_CODENAME": "resolute", "ID_LIKE": "debian",
         }
-
-    def test_download_requires_https(self) -> None:
-        """Check that downloads over plain HTTP are refused."""
-        with pytest.raises(ValueError, match="insecure connection"):
-            install_utils.download("http://example.com/key.gpg")
-
-    def test_insecure_redirect(self) -> None:
-        """Check that redirects to HTTP are refused and redirects to HTTPS are followed."""
-        handler = install_utils._HTTPSOnlyRedirectHandler()
-        request = urllib.request.Request("https://example.com/key.gpg")
-        headers = http.client.HTTPMessage()
-        with pytest.raises(urllib.error.HTTPError):
-            handler.redirect_request(request, io.BytesIO(), 302, "Found", headers, "http://example.com/key.gpg")
-        redirected = handler.redirect_request(request, io.BytesIO(), 302, "Found", headers, "https://example.org/key.gpg")
-        assert redirected is not None
-        assert redirected.full_url == "https://example.org/key.gpg"
-
-    def test_write_file(self) -> None:
-        """Check that files are written atomically with the given mode and without leftovers."""
-        with tempfile.TemporaryDirectory() as temp_dir:
-            path = pathlib.Path(temp_dir) / "sub" / "file"
-            install_utils.write_file(path, "test", mode=0o600)
-            assert path.read_text() == "test"
-            assert path.stat().st_mode & 511 == 384
-            install_utils.write_file(path, b"new")
-            assert path.read_bytes() == b"new"
-            assert list(path.parent.iterdir()) == [path]
 
     def test_system_info_desktop(self) -> None:
         """Check the desktop and laptop properties of the system info."""
