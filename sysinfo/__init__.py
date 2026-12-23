@@ -9,7 +9,4 @@ Serial numbers are deliberately left out, so that the output can be published.
 Run with ``python3 -m sysinfo`` or ``./sysinfo/__main__.py``.
 The ``dump`` module instead saves the raw output of a large number of system information tools to a directory.
 It is used by ``testing/report.py``. Its output contains serial numbers and logs, and should not be published as such.
-
-This package uses only the Python standard library and does not import anything else from this repository,
-so that this directory can be copied to and run on any Linux system with Python 3.12+.
 """

@@ -21,6 +21,8 @@ The scripts are grouped in folders based on the software or topic they are relat
   - Steam Frame (VR headset): where relevant and feasible
     (ARM64, SteamOS, based on Arch Linux, KDE Plasma, read-only root partition, package installation primarily with Flatpak)
 - Keep backwards compatibility with Ubuntu 24.04 where feasible.
+  However, no need to keep compatibility with Python versions older than the one configured in this repository,
+  as the scripts can be run with `uv`.
 - Python version: 3.14+
 
 ## General instructions
