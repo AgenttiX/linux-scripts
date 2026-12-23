@@ -274,6 +274,8 @@ if ! command -v rocm-smi &> /dev/null && [ -f "/opt/rocm/bin/rocm-smi" ]; then
   alias rocm-smi="/opt/rocm/bin/rocm-smi"
 fi
 
+alias pupu="git pull --rebase && git push && git status"
+
 # RTFM = Read The Fucking Manual :D
 alias rtfm="man"
 
