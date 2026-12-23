@@ -10,7 +10,7 @@ import tempfile
 # Allow running this file directly as a script.
 # The repository directory has to be first, as this directory contains install.py, which would shadow the package.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from install import dpkg, utils
+from install import apt, dpkg, utils
 from utils.download import download_file
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -177,8 +177,6 @@ def install_packages(info: utils.SystemInfo, assume_yes: bool = False) -> None:
     """
     logger.info("Configuring apt/dpkg architectures.")
     dpkg.enable_i386(info)
-    logger.info("Updating apt repositories.")
-    utils.run(["apt", "update"])
 
     logger.info("Constructing the list of apt packages to install.")
     installed = dpkg.get_installed_packages()
@@ -188,8 +186,7 @@ def install_packages(info: utils.SystemInfo, assume_yes: bool = False) -> None:
         # Allow the unprivileged _apt user to read the packages.
         temp_path.chmod(0o755)
         packages += download_external_debs(info, installed, temp_path)
-        logger.info("Installing apt packages.")
-        utils.run(["apt", "install", *(["--yes"] if assume_yes else []), *packages])
+        apt.install(packages, update=True, assume_yes=assume_yes)
 
 
 def main() -> None:

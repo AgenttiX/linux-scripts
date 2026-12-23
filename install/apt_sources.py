@@ -11,7 +11,7 @@ import tempfile
 # Allow running this file directly as a script.
 # The repository directory has to be first, as this directory contains install.py, which would shadow the package.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from install import utils
+from install import apt, utils
 from utils.download import download_file
 from utils.files import write_file
 
@@ -225,10 +225,8 @@ def setup_sources(info: utils.SystemInfo, assume_yes: bool = False) -> None:
     :param info: system information
     :param assume_yes: whether to skip the confirmations
     """
-    yes = ["--yes"] if assume_yes else []
     APT_KEYRINGS_DIR.mkdir(mode=0o755, parents=True, exist_ok=True)
-    utils.run(["apt", "update"])
-    utils.run(["apt", "install", *yes, *PREREQUISITES])
+    apt.install(PREREQUISITES, update=True, assume_yes=assume_yes)
 
     for source in get_sources(info):
         source.install()
@@ -256,9 +254,9 @@ def setup_sources(info: utils.SystemInfo, assume_yes: bool = False) -> None:
             f"https://packages.microsoft.com/config/ubuntu/{version_id}/packages-microsoft-prod.deb",
             temp_path / "packages-microsoft-prod.deb",
         )
-        utils.run(["apt", "install", *yes, deb_path])
+        apt.install([deb_path], assume_yes=assume_yes)
 
-    utils.run(["apt", "update"])
+    apt.update_lists()
 
 
 def main() -> None:
