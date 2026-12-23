@@ -1,12 +1,15 @@
 """Tests for ./utils/misc_utils.py."""
 
 import contextlib
+import functools
 import io
+import os
 import pathlib
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import pytest
 
@@ -51,6 +54,38 @@ class UtilsTestCase(unittest.TestCase):
         ret, output = utils.run(["echo", "test"], get_output=True, print_output=False)
         assert ret == 0
         assert output == ["test"]
+
+    def test_apply_backspaces(self) -> None:
+        """Check that erased progress indicators are removed."""
+        assert utils.apply_backspaces("File ... 10%\b\b\b   \b\b\b50%\b\b\b   \b\b\bOK!") == "File ... OK!"
+        assert utils.apply_backspaces("\b\btest") == "test"
+
+    def test_run_live(self) -> None:
+        """Check that partial lines are shown immediately, and only complete lines are logged."""
+        # The second command waits until the first part of the line has been shown.
+        script = (
+            "import sys; print('Progress 10%', end='', flush=True); assert sys.stdin.readline() == 'shown\\n'; "
+            "print('\\b\\b\\bOK', flush=True); print('end', end=''); sys.exit(3)")
+        read_fd, write_fd = os.pipe()
+        shown: list[bytes] = []
+
+        class Stdout(io.BytesIO):
+            """Output that allows the command to continue once something has been shown."""
+
+            def flush(self) -> None:
+                if self.getvalue() and not shown:
+                    shown.append(self.getvalue())
+                    os.write(write_fd, b"shown\n")
+
+        stdout = Stdout()
+        with os.fdopen(read_fd) as stdin, os.fdopen(write_fd, "w"), \
+                mock.patch.object(utils.sp, "Popen", functools.partial(subprocess.Popen, stdin=stdin)), \
+                contextlib.redirect_stdout(io.TextIOWrapper(stdout)), \
+                self.assertLogs(utils.logger, "INFO") as logs:
+            assert utils.run_live([sys.executable, "-c", script]) == 3
+        assert shown == [b"Progress 10%"]
+        assert [record.getMessage() for record in logs.records][1:] == [
+            "Progress OK", "end", "Return code: 3"]
 
     def test_run_tee(self) -> None:
         """Check that stdout and stderr are both shown and saved in order, and the return code is returned."""

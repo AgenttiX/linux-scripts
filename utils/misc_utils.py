@@ -6,8 +6,9 @@ so that this package is not shadowed by other packages named ``utils``.
 Only the Python standard library is used, as this is also run with the system Python as root.
 """
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 import getpass
+import io
 import logging
 import os
 import pwd
@@ -79,6 +80,35 @@ class DiskInfo:
         print_info(text)
 
 
+def _stream_output(
+        command: Sequence[str],
+        handle_chunk: Callable[[bytes], object],
+        cwd: str | os.PathLike[str] | None = None,
+        sudo: bool = False) -> int:
+    """Run a command and forward its stdout and stderr to the terminal as they arrive instead of line by line.
+
+    :param command: command and its arguments
+    :param handle_chunk: function that is called with each chunk of the output
+    :param cwd: working directory for the command
+    :param sudo: run the command as sudo if not already root
+    :return: return code of the command
+    :raises RuntimeError: if the output of the process could not be captured
+    """
+    command = list(command)
+    if sudo and os.geteuid() != 0:
+        command = ["sudo", *command]
+    logger.info("Running %s", command)
+    sys.stdout.flush()
+    with sp.Popen(command, cwd=cwd, stdout=sp.PIPE, stderr=sp.STDOUT) as process:
+        if process.stdout is None:
+            raise RuntimeError("Failed to capture the output of the process.")
+        while chunk := os.read(process.stdout.fileno(), 65536):
+            handle_chunk(chunk)
+            sys.stdout.buffer.write(chunk)
+            sys.stdout.buffer.flush()
+    return process.returncode
+
+
 def alert_if_root(fail: bool = False) -> None:
     """Warn if the script is run as root.
 
@@ -107,6 +137,21 @@ def alert_if_not_root(fail: bool = True) -> None:
             raise PermissionError(text)
         print(text)
         logger.warning(text)
+
+
+def apply_backspaces(text: str) -> str:
+    """Remove the characters that have been erased with backspaces, e.g. in progress indicators.
+
+    :param text: text with backspaces
+    :return: text as it is shown on a terminal
+    """
+    chars: list[str] = []
+    for char in text:
+        if char != "\b":
+            chars.append(char)
+        elif chars:
+            chars.pop()
+    return "".join(chars)
 
 
 def get_user() -> str:
@@ -140,6 +185,12 @@ def is_virtual() -> bool:
     """Check whether the system is a virtual machine."""
     with open("/proc/cpuinfo") as file:
         return "hypervisor" in file.read()
+
+
+def line_buffer_stdout() -> None:
+    """Keep the printed messages in order with the output of subprocesses, also when the output is piped."""
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(line_buffering=True)
 
 
 def print_info(text: str) -> None:
@@ -265,6 +316,34 @@ def run_interactive(command: Sequence[str], check: bool = True, sudo: bool = Fal
     return return_code
 
 
+def run_live(command: Sequence[str], sudo: bool = False) -> int:
+    """Run a command so that its output is shown live, including progress indicators, and also logged.
+
+    Lines are logged once they are complete, without the intermediate states of the progress indicators.
+
+    :param command: command and its arguments
+    :param sudo: run the command as sudo if not already root
+    :return: return code of the command
+    """
+    pending = b""
+
+    def log_line(line: bytes) -> None:
+        text = apply_backspaces(line.decode("utf-8", errors="replace")).rstrip()
+        if text:
+            logger.info(text)
+
+    def handle_chunk(chunk: bytes) -> None:
+        nonlocal pending
+        *lines, pending = (pending + chunk).split(b"\n")
+        for line in lines:
+            log_line(line)
+
+    return_code = _stream_output(command, handle_chunk, sudo=sudo)
+    log_line(pending)
+    logger.info("Return code: %s", return_code)
+    return return_code
+
+
 def run_tee(
         command: Sequence[str],
         path: str | os.PathLike[str],
@@ -281,22 +360,11 @@ def run_tee(
     :param cwd: working directory for the command
     :param sudo: run the command as sudo if not already root
     :return: return code of the command
-    :raises RuntimeError: if the output of the process could not be captured
     """
-    command = list(command)
-    if sudo and os.geteuid() != 0:
-        command = ["sudo", *command]
-    logger.info("Running %s with output to %s", command, path)
-    sys.stdout.flush()
-    with open(path, "wb") as file, sp.Popen(command, cwd=cwd, stdout=sp.PIPE, stderr=sp.STDOUT) as process:
-        if process.stdout is None:
-            raise RuntimeError("Failed to capture the output of the process.")
-        while chunk := os.read(process.stdout.fileno(), 65536):
-            file.write(chunk)
-            sys.stdout.buffer.write(chunk)
-            sys.stdout.buffer.flush()
-    logger.info("Return code: %s", process.returncode)
-    return process.returncode
+    with open(path, "wb") as file:
+        return_code = _stream_output(command, file.write, cwd=cwd, sudo=sudo)
+    logger.info("Return code: %s", return_code)
+    return return_code
 
 
 def yes_or_no() -> bool:
