@@ -59,7 +59,7 @@ class ZshGitRepoTestCase(unittest.TestCase):
                 ("agx-ai 'a b'", f"uv run --project {base}/agx-ai agx-ai a b\n"),
                 ("clear-history", "cleared\n"),
                 ("git-pull -j 1", f"python3 {base}/linux-scripts/git/pull.py -j 1\n"),
-                ("modem status", f"sudo {base}/linux-scripts/modem.py status\n"),
+                ("modem status", f"sudo {base}/linux-scripts/drivers/modem.py status\n"),
                 ("owui2pdf 'a b'", f"uv run --project {base}/agx-ai -m agx_ai.owui2pdf a b\n"),
             ):
                 with self.subTest(parent=parent, command=command):

@@ -10,7 +10,8 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
 - `android`: Scripts for working with Android devices. Firmware flashing, backup, app installation etc.
 - `backup`: Backup scripts
 - `crypto`: Cryptocurrency mining
-- `drivers`: Scripts for installing drivers
+- `drivers`: Scripts for installing and configuring drivers.
+  `modem.py` configures the integrated WWAN modem of ThinkPad laptops.
 - `frame`: Scripts for the Steam Frame VR headset.
   `set_regdomain.py` sets the Wi-Fi regulatory domain for the Steam Frame wireless adapter both for this boot and persistently,
   as otherwise its 6 GHz channels are disabled, and it may not find the hidden network of the headset.
@@ -26,6 +27,7 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
 - `install`: Software installation for Ubuntu-based systems. Includes also Flatpak, Snap and asdf.
   Run `./install/install.py` (or `python3 -m install`) as a normal user. It runs `./install/install_sudo.py` with sudo.
   Add `--sources` to configure the apt repositories as well, e.g. on the first run.
+  `fix_ubuntu_firefox.sh` replaces the Firefox snap with the package from the Mozilla PPA.
 - `iperf`: Scripts for measuring network performance
 - `kde`: KDE Plasma configs
 - `librenms`: LibreNMS configs
@@ -34,6 +36,8 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
   Run `./maintenance/__main__.py` (or `python3 -m maintenance`) as a normal user.
   It runs `./maintenance/sudo.py` with sudo for the steps that require root privileges.
   Run with `--help` to see the options, e.g. `--deep` for deep cleaning.
+  `kernel_remover.py` removes old kernel versions, `fix_boot_issues.sh` repairs packages and the boot configuration,
+  and `kubuntu_release_upgrade.sh` upgrades to a new Kubuntu release with proper logging.
 - `neovim`: Neovim configs
 - `obs-studio`: OBS Studio configs
 - `opentabletdriver`: Graphics tablet driver configs
@@ -79,12 +83,6 @@ These can be symlinked to `~/` where needed.
 - `.gdbinit`: GDB (GNU Debugger) config
 - `.profile`: Config for login shells
 - `.xprofile`: Config for X11 sessions
-
-### Scripts
-- `kernel_remover.py`: Remove old kernel versions
-- `kubuntu_release_upgrade.sh`: Kubuntu release upgrade script, with proper logging
-- `modem.py`: Script for configuring the integrated WWAN modem of ThinkPad laptops
-
 
 ## Python environment
 The Python dependencies are managed with [uv](https://docs.astral.sh/uv/).

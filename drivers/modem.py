@@ -14,7 +14,7 @@ https://manpages.ubuntu.com/manpages/trusty/man8/mmcli.8.html
 https://manpages.debian.org/jessie/modemmanager/mmcli.8
 """
 
-import os.path
+import pathlib
 import subprocess
 import time
 
@@ -22,10 +22,10 @@ import time
 
 # The bearer listing of mmcli has a header row, a separator row and the bearer row.
 MIN_BEARER_ROWS = 3
-PIN_PATH: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "keys", "modem-pin.txt")
+PIN_PATH: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent / "keys" / "modem-pin.txt"
 
 
-def read_pin(path: str) -> str:
+def read_pin(path: pathlib.Path) -> str:
     """Read the SIM PIN from a file.
 
     :param path: path to the PIN file

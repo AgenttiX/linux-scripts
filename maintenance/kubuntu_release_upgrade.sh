@@ -7,7 +7,7 @@ if [ "${EUID}" -eq 0 ]; then
 fi
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
-LOG_DIR="${SCRIPT_DIR}/logs"
+LOG_DIR="$(dirname "${SCRIPT_DIR}")/logs"
 mkdir -p "${LOG_DIR}"
 
 # If you're upgrading to a non-LTS release and don't see an upgrade available,
