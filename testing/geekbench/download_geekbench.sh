@@ -15,7 +15,7 @@ for VERSION in "${VERSIONS[@]}"; do
     echo "Downloading Geekbench ${VERSION}"
     FILENAME="${FOLDER_NAME}.tar.gz"
     wget "https://cdn.geekbench.com/${FILENAME}" -O "${SCRIPT_DIR}/${FILENAME}"
-    tar -xzf "${FILENAME}"
+    tar -xzf "${SCRIPT_DIR}/${FILENAME}" -C "${SCRIPT_DIR}"
     # rm "${FILENAME}"
   fi
 done

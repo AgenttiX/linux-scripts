@@ -6,7 +6,7 @@ if [ "${EUID}" -eq 0 ]; then
   exit 1
 fi
 
-SCRIPT_DIR="$( cd "$( dirname "${SCRIPT_PATH}" )" &> /dev/null && pwd )"
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 DIR="${SCRIPT_DIR}/report"
 
 # This already runs apt update
@@ -21,7 +21,7 @@ DIR="${SCRIPT_DIR}/report"
 # sudo apt update
 sudo apt install sysbench stress-ng wget
 
-./geekbench/download_geekbench.sh
+"${SCRIPT_DIR}/geekbench/download_geekbench.sh"
 
 if ! command -v phoronix-test-suite &> /dev/null; then
   FILENAME="phoronix-test-suite_10.8.4_all.deb"
@@ -95,4 +95,4 @@ fi
 
 "${SCRIPT_DIR}/geekbench/geekbench.sh"
 
-./pts/run-tests.sh
+"${SCRIPT_DIR}/pts/pts.sh"

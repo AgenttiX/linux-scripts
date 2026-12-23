@@ -1,40 +1,51 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_DIR="$( cd "$( dirname "${SCRIPT_PATH}" )" &> /dev/null && pwd )"
+# Run all the Geekbench versions downloaded with download_geekbench.sh.
+# A failing benchmark does not prevent running the others, as e.g. some of the GPU APIs may not be available.
+
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 DIR="$(dirname "${SCRIPT_DIR}")/report/geekbench"
 mkdir -p "${DIR}"
 
-function run-geekbench-ai() {
-  GEEKBENCH_SEARCH=( "${SCRIPT_DIR}/GeekbenchAI"*"/banff_avx2")
-  GEEKBENCH="${GEEKBENCH_SEARCH[0]}"
-  OUTPUT="${DIR}/geekbench-ai.txt"
-  $GEEKBENCH --ai-list |& tee "${OUTPUT}"
-  $GEEKBENCH --ai |& tee "${OUTPUT}"
-}
-
+# Run a Geekbench binary once for each of the given argument strings and save the output.
+# Usage: run-geekbench NAME PATH ARGS...
 function run-geekbench() {
-  VERSION=$1
-  GEEKBENCH_SEARCH=( "${SCRIPT_DIR}/Geekbench-${VERSION}."*"/geekbench_x86_64" )
-  GEEKBENCH="${GEEKBENCH_SEARCH[0]}"
-  OUTPUT="${DIR}/geekbench-${VERSION}.txt"
-  $GEEKBENCH --sysinfo |& tee "${OUTPUT}"
-  $GEEKBENCH --compute-list |& tee -a "${OUTPUT}"
-  $GEEKBENCH --cpu  |& tee -a "${OUTPUT}"
-
-  # TODO: process --compute-list and run on all GPUs
-  $GEEKBENCH --compute CUDA  |& tee -a "${OUTPUT}"
-  $GEEKBENCH --compute OpenCL |& tee -a "${OUTPUT}"
-
-  # The --save option is unavailable without a license
-  # --save "${DIR}/geekbench${VERSION}_result_cpu.txt"
-  # --save "${DIR}/geekbench${VERSION}_result_cuda.txt"
-  # --save "${DIR}/geekbench${VERSION}_result_opencl.txt"
+  local NAME="$1" BINARY="$2" OUTPUT="${DIR}/$1.txt" ARGS_STR
+  local -a ARGS
+  shift 2
+  if [ ! -x "${BINARY}" ]; then
+    echo "${NAME} was not found. Skipping."
+    return
+  fi
+  : > "${OUTPUT}"
+  for ARGS_STR in "$@"; do
+    read -r -a ARGS <<< "${ARGS_STR}"
+    echo "Running ${NAME} ${ARGS_STR}"
+    # Geekbench AI searches for its libraries in the working directory.
+    if ! ( cd "$(dirname "${BINARY}")" && "./$(basename "${BINARY}")" "${ARGS[@]}" ) |& tee -a "${OUTPUT}"; then
+      echo "Running ${NAME} ${ARGS_STR} failed." |& tee -a "${OUTPUT}"
+    fi
+  done
 }
 
-run-geekbench-ai
-run-geekbench "6"
-run-geekbench "5"
-run-geekbench "4"
-run-geekbench "3"
-run-geekbench "2"
+# Print the path of the x86_64 binary of the given major version.
+function find-geekbench() {
+  local -a SEARCH=( "${SCRIPT_DIR}/Geekbench-$1."*"/geekbench_x86_64" )
+  echo "${SEARCH[0]}"
+}
+
+# The --save option is unavailable without a license.
+# TODO: process the lists of GPUs and run on all of them
+
+# The "banff" launcher selects the AVX2 version if the CPU supports it.
+GEEKBENCH_AI=( "${SCRIPT_DIR}/GeekbenchAI-"*"/banff" )
+run-geekbench "geekbench-ai" "${GEEKBENCH_AI[0]}" "--ai-list" "--ai"
+run-geekbench "geekbench-6" "$(find-geekbench 6)" "--sysinfo" "--gpu-list" "--cpu" "--gpu OpenCL" "--gpu Vulkan"
+run-geekbench "geekbench-5" "$(find-geekbench 5)" \
+  "--sysinfo" "--compute-list" "--cpu" "--compute CUDA" "--compute OpenCL" "--compute Vulkan"
+run-geekbench "geekbench-4" "$(find-geekbench 4)" \
+  "--sysinfo" "--compute-list" "--cpu" "--compute CUDA" "--compute OpenCL"
+# These don't have GPU benchmarks.
+run-geekbench "geekbench-3" "$(find-geekbench 3)" "--sysinfo" "--benchmark"
+run-geekbench "geekbench-2" "$(find-geekbench 2)" "--sysinfo" "--benchmark"
