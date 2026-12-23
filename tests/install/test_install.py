@@ -17,7 +17,7 @@ import pytest
 
 from install import apparmor, apt_packages, apt_sources, asdf, dpkg, flatpak, install, install_sudo, snap
 from install import utils as install_utils
-from tests.utils import REPO_PATH
+from tests.helpers import REPO_PATH
 
 HEADLESS_VM: install_utils.SystemInfo = install_utils.SystemInfo(
     arch="amd64",

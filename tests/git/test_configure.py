@@ -13,7 +13,7 @@ import unittest
 
 import pytest
 
-from tests.utils import REPO_PATH, load_module
+from tests.helpers import REPO_PATH, load_module
 
 git_configure: types.ModuleType = load_module("git_configure", REPO_PATH / "git" / "configure.py")
 

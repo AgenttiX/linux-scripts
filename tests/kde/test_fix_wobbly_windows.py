@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import unittest
 
-from tests.utils import REPO_PATH
+from tests.helpers import REPO_PATH
 
 FIX_WOBBLY_WINDOWS = REPO_PATH / "kde" / "fix-wobbly-windows.sh"
 

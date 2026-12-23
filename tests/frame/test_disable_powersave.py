@@ -5,7 +5,7 @@ import tempfile
 import types
 import unittest
 
-from tests.utils import REPO_PATH, load_module
+from tests.helpers import REPO_PATH, load_module
 
 SCRIPT = REPO_PATH / "frame" / "disable_powersave.py"
 disable_powersave: types.ModuleType = load_module("disable_powersave", SCRIPT)

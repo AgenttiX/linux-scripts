@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import unittest
 
-from tests.utils import REPO_PATH
+from tests.helpers import REPO_PATH
 
 FILTER_SOURCE = REPO_PATH / "games" / "steam" / "steam_drm_filter.c"
 

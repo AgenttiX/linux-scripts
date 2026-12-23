@@ -14,7 +14,7 @@ import time
 import unittest
 import uuid
 
-from tests.utils import KILL_ZSH
+from tests.helpers import KILL_ZSH
 
 
 @unittest.skipIf(shutil.which("zsh") is None, "Zsh is not installed")

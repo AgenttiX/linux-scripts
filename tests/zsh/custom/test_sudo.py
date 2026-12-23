@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import unittest
 
-from tests.utils import SUDO_ZSH
+from tests.helpers import SUDO_ZSH
 
 
 @unittest.skipIf(shutil.which("zsh") is None, "Zsh is not installed")

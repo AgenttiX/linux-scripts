@@ -26,6 +26,8 @@ The scripts are grouped in folders based on the software or topic they are relat
 ## General instructions
 - Prefer solutions that are highly secure.
 - For scripts that can be feasibly tested, create unit tests in `./tests`.
+  Its sub-directories mirror the structure of the repository, e.g. the tests for `git/pull.py` are in `tests/git/test_pull.py`.
+  Each sub-directory needs an `__init__.py`. Shared test utilities are in `tests/helpers.py`.
 - When asked to create a zsh command or function, place it in an appropriate file in `zsh/custom/`.
 - Prefer to write complex scripts in Python instead of bash/zsh.
   If the user asks you to create a bash/zsh script that turns out to be longer than a few lines, consider writing it in Python instead.

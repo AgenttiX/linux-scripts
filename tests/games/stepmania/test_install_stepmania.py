@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import unittest
 
-from tests.utils import REPO_PATH
+from tests.helpers import REPO_PATH
 
 INSTALL_STEPMANIA = REPO_PATH / "games" / "stepmania" / "install_stepmania.sh"
 

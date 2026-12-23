@@ -7,7 +7,7 @@ import unittest
 
 import pytest
 
-from tests.utils import REPO_PATH, load_module
+from tests.helpers import REPO_PATH, load_module
 
 SCRIPT = REPO_PATH / "frame" / "set_regdomain.py"
 set_regdomain: types.ModuleType = load_module("set_regdomain", SCRIPT)

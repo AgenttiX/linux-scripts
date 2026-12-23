@@ -5,7 +5,7 @@ import tempfile
 import types
 import unittest
 
-from tests.utils import REPO_PATH, load_module
+from tests.helpers import REPO_PATH, load_module
 
 frame_utils: types.ModuleType = load_module("frame_utils", REPO_PATH / "frame" / "utils.py")
 

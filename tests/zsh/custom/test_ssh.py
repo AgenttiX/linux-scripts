@@ -12,7 +12,9 @@ import tempfile
 import textwrap
 import unittest
 
-SSH_ZSH = pathlib.Path(__file__).resolve().parent.parent / "zsh" / "custom" / "ssh.zsh"
+from tests.helpers import REPO_PATH
+
+SSH_ZSH = REPO_PATH / "zsh" / "custom" / "ssh.zsh"
 
 # The stub records its invocations in $STUB_LOG and reads its behavior from the environment:
 # - STUB_CHECK_STATUS: exit status of "ssh -O check", 0 when a master connection exists

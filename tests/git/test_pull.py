@@ -11,7 +11,7 @@ import tempfile
 import types
 import unittest
 
-from tests.utils import REPO_PATH, load_module
+from tests.helpers import REPO_PATH, load_module
 
 git_pull: types.ModuleType = load_module("git_pull", REPO_PATH / "git" / "pull.py")
 

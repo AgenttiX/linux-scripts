@@ -12,7 +12,7 @@ import unittest
 
 import pytest
 
-from tests.utils import GIT_ZSH, UTILS_ZSH
+from tests.helpers import GIT_ZSH, UTILS_ZSH
 
 
 class ZshCustomUtilsTestCase(unittest.TestCase):
