@@ -20,6 +20,7 @@ import time
 
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from git.commit import get_commit_hash
 from install import apt
 from sysinfo import dump
 from testing import security
@@ -39,7 +40,6 @@ DEPENDENCIES: tuple[str, ...] = (
 #: https://bbs.archlinux.org/viewtopic.php?id=292830
 DIMM_MODULES: tuple[str, ...] = ("at24", "ee1004", "i2c-i801", "i2c-amd-mp2-pci", "eeprom")
 SCRIPT_DIR: pathlib.Path = pathlib.Path(__file__).resolve().parent
-README_TEMPLATE: pathlib.Path = SCRIPT_DIR / "report_readme_template.txt"
 
 
 def configure_sensors(already_installed: bool) -> None:
@@ -87,7 +87,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def prepare_directory(directory: pathlib.Path, timestamp: str) -> None:
-    """Create the report directory, remove old results and add the readme and the source of this script.
+    """Create the report directory, remove old results and add the readme.
 
     :param directory: report directory
     :param timestamp: timestamp for the readme
@@ -101,12 +101,15 @@ def prepare_directory(directory: pathlib.Path, timestamp: str) -> None:
             shutil.rmtree(path)
         else:
             path.unlink()
-    # These tell which commands the results were created with.
-    for source in (__file__, dump.__file__):
-        shutil.copy(source, directory)
-    readme = README_TEMPLATE.read_text(encoding="utf-8")
-    readme = readme.replace("HOST", platform.node()).replace("TIMESTAMP", timestamp)
-    (directory / "README.txt").write_text(readme, encoding="utf-8")
+    try:
+        commit = get_commit_hash(SCRIPT_DIR)
+    except (OSError, subprocess.CalledProcessError) as e:
+        print_info(f"Getting the current commit failed. Linking to the master branch in the readme instead: {e}")
+        commit = "master"
+    (directory / "README.txt").write_text(
+        f"This report was created on {platform.node()} at {timestamp} using Mika's reporting script:\n"
+        f"https://github.com/AgenttiX/linux-scripts/blob/{commit}/testing/report.py\n",
+        encoding="utf-8")
 
 
 def main(argv: list[str] | None = None, directory: pathlib.Path = security.REPORT_DIR) -> None:

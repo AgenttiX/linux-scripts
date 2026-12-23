@@ -72,10 +72,16 @@ class ReportTestCase(unittest.TestCase):
         (self.directory / "link").symlink_to(target)
         (self.directory / "old").mkdir()
         (self.directory / "old" / "old.txt").touch()
-        report.prepare_directory(self.directory, "2026-01-02_03-04-05")
-        assert {path.name for path in self.directory.iterdir()} == {"README.txt", "dump.py", "report.py"}
+        with mock.patch.object(report, "get_commit_hash", return_value="abc123"):
+            report.prepare_directory(self.directory, "2026-01-02_03-04-05")
+        assert [path.name for path in self.directory.iterdir()] == ["README.txt"]
         assert (target / "keep.txt").exists()
         readme = (self.directory / "README.txt").read_text()
         assert "2026-01-02_03-04-05" in readme
-        assert "TIMESTAMP" not in readme
-        assert "testing/report.py" in readme
+        assert "/linux-scripts/blob/abc123/testing/report.py" in readme
+
+    def test_prepare_directory_no_git(self) -> None:
+        """The readme links to the master branch if the commit is not available."""
+        with mock.patch.object(report, "get_commit_hash", side_effect=FileNotFoundError):
+            report.prepare_directory(self.directory, "2026-01-02_03-04-05")
+        assert "/linux-scripts/blob/master/testing/report.py" in (self.directory / "README.txt").read_text()
