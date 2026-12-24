@@ -17,8 +17,7 @@ class DiskTestTestCase(unittest.TestCase):
         """Mock running the commands."""
         self.enterContext(contextlib.redirect_stdout(io.StringIO()))
         self.enterContext(mock.patch.object(disk_test, "alert_if_root"))
-        self.enterContext(mock.patch.object(
-            disk_test, "run_cmd", return_value="/dev/sda -d scsi # SCSI\n/dev/nvme0 -d nvme # NVMe\n"))
+        self.enterContext(mock.patch.object(disk_test, "list_disks", return_value=["/dev/sda", "/dev/nvme0"]))
         self.install: mock.MagicMock = self.enterContext(mock.patch.object(disk_test.apt, "install"))
         self.run_interactive: mock.MagicMock = self.enterContext(
             mock.patch.object(disk_test, "run_interactive", return_value=0))

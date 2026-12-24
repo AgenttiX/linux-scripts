@@ -54,9 +54,10 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
   Run `./sysinfo/__main__.py` (or `python3 -m sysinfo`). Add `--json` for JSON output and a file name to save it.
   Run with sudo to get the RAM details that are not available without root access.
   `sysinfo/dump.py` saves the raw output of various system information tools for `testing/report.py`.
-  Run `./sysinfo/iommu.py` to list the IOMMU groups and their devices.
+  Run `./sysinfo/iommu.py` to list the IOMMU groups and their devices,
+  and `./sysinfo/storage.py` to print the hdparm, SMART and RAID details of the storage devices.
 - `testing`: Performance and reliability testing scripts.
-  Run `./testing/report.py` (or `python3 -m testing.report`) as a normal user to collect system information
+  Run `./testing/report.py` (or `uv run -m testing.report`) as a normal user to collect system information
   and the results of the Lynis and LinPEAS security scanners to a `.7z` archive.
   Add `--no-security` to skip the scanners and `--no-report` to skip creating the archive.
   Run `./testing/security.py` to run only the security scanners.

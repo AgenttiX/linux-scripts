@@ -7,7 +7,6 @@ import pathlib
 import sys
 import tempfile
 import unittest
-from unittest import mock
 
 from sysinfo import dump
 
@@ -39,28 +38,6 @@ class DumpTestCase(unittest.TestCase):
         dump.copy_samba_logs(output, log_dir)
         assert [path.name for path in (output / "samba").iterdir()] == ["log.smbd"]
 
-    def test_dump_raid(self) -> None:
-        """The details of each RAID device are saved."""
-        with mock.patch.object(dump, "tool_exists", return_value=True), \
-                mock.patch.object(dump, "run_cmd", return_value="ARRAY /dev/md0 UUID=1\nARRAY /dev/md1 UUID=2\n"), \
-                mock.patch.object(dump, "run_to_file", return_value=0) as run_to_file:
-            dump.dump_raid(self.directory)
-        assert [call.args[0] for call in run_to_file.call_args_list] == [
-            ["sudo", "mdadm", "--detail", "/dev/md0"], ["sudo", "mdadm", "--detail", "/dev/md1"]]
-        assert (self.directory / "mdadm.txt").exists()
-
-    def test_dump_storage(self) -> None:
-        """Both hdparm and smartctl are run for each disk, even if they fail."""
-        with mock.patch.object(dump, "tool_exists", return_value=True), \
-                mock.patch.object(dump, "run_cmd", return_value="/dev/sda -d scsi # /dev/sda, SCSI device\n"), \
-                mock.patch.object(dump, "run_to_file", return_value=1) as run_to_file:
-            dump.dump_storage(self.directory)
-        assert [call.args[0] for call in run_to_file.call_args_list] == [
-            ["sudo", "hdparm", "-I", "/dev/sda"], ["sudo", "smartctl", "--all", "/dev/sda"]]
-        assert (self.directory / "hdparm" / "sda.txt").exists()
-        assert (self.directory / "smartctl" / "sda.txt").exists()
-        assert "Checking smartctl data for /dev/sda failed" in self.stdout.getvalue()
-
     def test_filenames(self) -> None:
         """The output files have the expected names and do not overwrite each other."""
         assert dump.Dump(("sudo fdisk -l",)).filename == "fdisk.txt"
@@ -73,19 +50,6 @@ class DumpTestCase(unittest.TestCase):
     def test_no_sudo_in_user_dumps(self) -> None:
         """The commands that are run after the root commands do not ask for the sudo password."""
         assert not any(command.startswith("sudo") for item in dump.USER_DUMPS for command in item.commands)
-
-    def test_parse_mdadm_scan(self) -> None:
-        """RAID devices are parsed and other lines are ignored."""
-        text = "ARRAY /dev/md0 metadata=1.2 UUID=1:2\n   devices=/dev/sda1\nARRAY /dev/md/test UUID=3\n\n"
-        assert dump.parse_mdadm_scan(text) == ["/dev/md0", "/dev/md/test"]
-        assert dump.parse_mdadm_scan("") == []
-
-    def test_parse_smartctl_scan(self) -> None:
-        """Storage devices are parsed without comments and duplicates."""
-        text = (
-            "# comment\n/dev/nvme0 -d nvme # /dev/nvme0, NVMe device\n"
-            "/dev/bus/0 -d megaraid,0 # first\n/dev/bus/0 -d megaraid,1 # second\n")
-        assert dump.parse_smartctl_scan(text) == ["/dev/nvme0", "/dev/bus/0"]
 
     def test_run_dump(self) -> None:
         """The outputs of all the commands are saved in order with headers, even if a command fails."""

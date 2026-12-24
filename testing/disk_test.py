@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run
 """Start a long SMART test on all storage devices.
 
 The tests run in the background within the devices.
@@ -6,7 +6,7 @@ The results can be viewed later with ``sudo smartctl --all /dev/DEVICE``.
 
 Should be run as a normal user. Uses sudo for the steps that require root privileges.
 
-Usage: ``./testing/disk_test.py``, or ``python3 -m testing.disk_test`` in the repository directory.
+Usage: ``./testing/disk_test.py``, or ``uv run -m testing.disk_test`` in the repository directory.
 """
 
 import argparse
@@ -18,10 +18,10 @@ import sys
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from install import apt
-from sysinfo.dump import parse_smartctl_scan
+from sysinfo.storage import list_disks
 from utils.misc import line_buffer_stdout, print_info
 from utils.root import alert_if_root
-from utils.run import run_cmd, run_interactive
+from utils.run import run_interactive
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -57,7 +57,7 @@ def main(argv: list[str] | None = None) -> None:
         apt.install(["smartmontools"])
         if shutil.which("smartctl") is None:
             raise SystemExit('The command "smartctl" was not found.')
-    disks = parse_smartctl_scan(run_cmd(["smartctl", "--scan"]) or "")
+    disks = list_disks()
     if not disks:
         raise SystemExit("No storage devices were found.")
     failed = start_tests(disks)

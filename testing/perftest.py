@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run
 """Run performance benchmarks and save the results together with the system information.
 
 The results are saved to ``testing/report/``. Its old contents are removed.
@@ -6,7 +6,7 @@ Geekbench uploads its results to the Geekbench Browser.
 
 Should be run as a normal user. Uses sudo for the steps that require root privileges.
 
-Usage: ``./testing/perftest.py``, or ``python3 -m testing.perftest`` in the repository directory.
+Usage: ``./testing/perftest.py``, or ``uv run -m testing.perftest`` in the repository directory.
 """
 
 import argparse
@@ -20,12 +20,11 @@ import sys
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from install import apt
-from sysinfo.dump import tool_exists
 from testing import report, security
 from utils.download import download_file
 from utils.misc import line_buffer_stdout, print_info
 from utils.root import alert_if_root
-from utils.run import run_interactive, run_tee
+from utils.run import run_interactive, run_tee, tool_exists
 
 logger: logging.Logger = logging.getLogger(__name__)
 

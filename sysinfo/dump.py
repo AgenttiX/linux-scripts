@@ -14,7 +14,8 @@ import platform
 import shlex
 import shutil
 
-from utils.run import run_cmd, run_to_file
+from sysinfo.storage import dump_raid, dump_storage
+from utils.run import run_cmd, run_to_file, tool_exists
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -155,21 +156,6 @@ def copy_samba_logs(directory: Path, log_dir: Path = SAMBA_LOG_DIR) -> None:
         print(f"Some of the Samba logs could not be copied: {e}")
 
 
-def dump_raid(directory: Path) -> None:
-    """Save the details of the software RAID devices with mdadm.
-
-    :param directory: output directory
-    """
-    if not tool_exists("mdadm"):
-        return
-    print("Scanning RAID devices with mdadm.")
-    scan = run_cmd(["sudo", "mdadm", "--detail", "--scan"], timeout=120) or ""
-    print(scan, end="")
-    devices = parse_mdadm_scan(scan)
-    if devices:
-        run_dump(Dump(tuple(f"sudo mdadm --detail {shlex.quote(device)}" for device in devices)), directory)
-
-
 def dump_root_info(directory: Path) -> None:
     """Save the information that requires root access, using sudo.
 
@@ -182,30 +168,6 @@ def dump_root_info(directory: Path) -> None:
     dump_raid(directory)
 
 
-def dump_storage(directory: Path) -> None:
-    """Save the details of the storage devices with hdparm and smartctl.
-
-    :param directory: output directory
-    """
-    if not tool_exists("smartctl"):
-        return
-    print("Scanning storage devices with hdparm and smartctl.")
-    hdparm = tool_exists("hdparm")
-    for name in ("hdparm", "smartctl"):
-        (directory / name).mkdir(exist_ok=True)
-    for disk in parse_smartctl_scan(run_cmd(["smartctl", "--scan"]) or ""):
-        name = f"{Path(disk).name}.txt"
-        if hdparm:
-            with open(directory / "hdparm" / name, "wb") as file:
-                # This fails for e.g. NVMe drives.
-                run_to_file(["sudo", "hdparm", "-I", disk], file)
-        with open(directory / "smartctl" / name, "wb") as file:
-            if run_to_file(["sudo", "smartctl", "--all", disk], file):
-                print(
-                    f"Checking smartctl data for {disk} failed. "
-                    "Either the drive does not support smartctl or it's failing.")
-
-
 def dump_user_info(directory: Path) -> None:
     """Save the information that does not require root access.
 
@@ -214,25 +176,6 @@ def dump_user_info(directory: Path) -> None:
     copy_files(directory)
     run_dumps(USER_DUMPS, directory)
     copy_samba_logs(directory)
-
-
-def parse_mdadm_scan(text: str) -> list[str]:
-    """Parse the RAID devices from the output of ``mdadm --detail --scan``.
-
-    :param text: output, e.g. "ARRAY /dev/md0 metadata=1.2 UUID=..."
-    :return: device paths
-    """
-    rows = (line.split() for line in text.splitlines())
-    return [row[1] for row in rows if len(row) > 1 and row[0] == "ARRAY"]
-
-
-def parse_smartctl_scan(text: str) -> list[str]:
-    """Parse the storage devices from the output of ``smartctl --scan``.
-
-    :param text: output, e.g. "/dev/nvme0 -d nvme # /dev/nvme0, NVMe device"
-    :return: device paths without duplicates
-    """
-    return list(dict.fromkeys(line.split()[0] for line in text.splitlines() if line.startswith("/dev/")))
 
 
 def run_dump(dump: Dump, directory: Path) -> None:
@@ -262,18 +205,6 @@ def run_dumps(dumps: Iterable[Dump], directory: Path) -> None:
     """
     for dump in dumps:
         run_dump(dump, directory)
-
-
-def tool_exists(name: str) -> bool:
-    """Check whether a tool is available, and tell the user if it's not.
-
-    :param name: name of the tool
-    :return: whether the tool is in PATH
-    """
-    if shutil.which(name) is None:
-        print(f'The command "{name}" was not found.')
-        return False
-    return True
 
 
 def write_basic_info(directory: Path) -> None:

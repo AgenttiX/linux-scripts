@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run
 """Mika's reporting script, which collects system information and security scan results to an archive.
 
 https://github.com/AgenttiX/linux-scripts
@@ -6,7 +6,7 @@ https://github.com/AgenttiX/linux-scripts
 Should be run as a normal user. Uses sudo for the steps that require root privileges.
 The report contains e.g. serial numbers and system logs, and should therefore not be published.
 
-Usage: ``./testing/report.py [arguments]``, or ``python3 -m testing.report [arguments]`` in the repository directory.
+Usage: ``./testing/report.py [arguments]``, or ``uv run -m testing.report [arguments]`` in the repository directory.
 """
 
 import argparse

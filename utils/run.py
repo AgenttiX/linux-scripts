@@ -244,3 +244,15 @@ def run_to_file(command: Sequence[str], file: tp.BinaryIO, stderr: bool = True) 
     except OSError as e:
         logger.warning("Running %s failed: %s", command, e)
         return 127
+
+
+def tool_exists(name: str) -> bool:
+    """Check whether a tool is available, and tell the user if it's not.
+
+    :param name: name of the tool
+    :return: whether the tool is in PATH
+    """
+    if shutil.which(name) is None:
+        print(f'The command "{name}" was not found.')
+        return False
+    return True
