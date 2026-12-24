@@ -22,6 +22,7 @@ class ReportTestCase(unittest.TestCase):
         self.enterContext(mock.patch.object(report, "alert_if_root"))
         self.run_interactive: mock.MagicMock = self.enterContext(
             mock.patch.object(report, "run_interactive", return_value=0))
+        self.create_archive: mock.MagicMock = self.enterContext(mock.patch.object(report, "create_archive"))
         self.enterContext(mock.patch.object(report.shutil, "which", return_value="/usr/bin/tool"))
         self.install: mock.MagicMock = self.enterContext(mock.patch.object(report.apt, "install"))
         self.steps: mock.Mock = mock.Mock()
@@ -43,16 +44,13 @@ class ReportTestCase(unittest.TestCase):
         report.main([], directory=self.directory)
         assert [call[0] for call in self.steps.mock_calls] == [
             "install_scanners", "basic", "root", "run_scanners", "user"]
-        archive = self.run_interactive.call_args.args[0]
-        assert archive[0] == "7zr"
-        assert archive[-1] == str(self.directory)
-        assert pathlib.Path(archive[-2]).parent == self.directory.parent
+        self.create_archive.assert_called_once_with(self.directory, mock.ANY)
 
     def test_main_flags(self) -> None:
         """The security scanners and the archive can be disabled, as is done by perftest.py."""
         report.main(["--no-report", "--no-security"], directory=self.directory)
         assert [call[0] for call in self.steps.mock_calls] == ["basic", "root", "user"]
-        assert not any(call.args[0][0] == "7zr" for call in self.run_interactive.call_args_list)
+        self.create_archive.assert_not_called()
 
     def test_main_install_fails(self) -> None:
         """Old results are kept if installing the dependencies fails."""

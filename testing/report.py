@@ -24,6 +24,7 @@ from git.commit import get_commit_hash
 from install import apt
 from sysinfo import dump
 from testing import security
+from utils.archive import create_archive
 from utils.misc import line_buffer_stdout, print_info
 from utils.root import alert_if_root
 from utils.run import run_interactive
@@ -60,18 +61,6 @@ def configure_sensors(already_installed: bool) -> None:
         print_info("lm-sensors was installed with this run of the script.")
         print_info("Therefore the sensors haven't been configured yet and should be configured now.")
         run_interactive(["sensors-detect"], check=False, sudo=True)
-
-
-def create_archive(directory: pathlib.Path, timestamp: str) -> pathlib.Path:
-    """Compress the report.
-
-    :param directory: report directory
-    :param timestamp: timestamp for the file name
-    :return: path of the archive
-    """
-    path = directory.with_name(f"{directory.name}_{timestamp}.7z")
-    run_interactive(["7zr", "a", "-mx=9", str(path), str(directory)])
-    return path
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
