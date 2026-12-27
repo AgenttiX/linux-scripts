@@ -1,6 +1,9 @@
 #!/usr/bin/env -S uv run
 """Mika's reporting script, which collects system information and security scan results to an archive.
 
+The results are saved to ``reports/report/`` in the repository root, and its old contents are removed.
+The archive ``report_TIMESTAMP.7z`` is created next to it.
+
 https://github.com/AgenttiX/linux-scripts
 
 Should be run as a normal user. Uses sudo for the steps that require root privileges.
@@ -27,6 +30,7 @@ from agx_scripts.sysinfo import dump
 from agx_scripts.testing import security
 from agx_scripts.utils.archive import create_archive
 from agx_scripts.utils.misc import line_buffer_stdout, print_info
+from agx_scripts.utils.paths import REPORT_DIR
 from agx_scripts.utils.root import alert_if_root
 from agx_scripts.utils.run import run_interactive
 
@@ -102,7 +106,7 @@ def prepare_directory(directory: pathlib.Path, timestamp: str) -> None:
         encoding="utf-8")
 
 
-def main(argv: list[str] | None = None, directory: pathlib.Path = security.REPORT_DIR) -> None:
+def main(argv: list[str] | None = None, directory: pathlib.Path = REPORT_DIR) -> None:
     """Create the report.
 
     :param argv: command-line arguments, defaults to ``sys.argv[1:]``

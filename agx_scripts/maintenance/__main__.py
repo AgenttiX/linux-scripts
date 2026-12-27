@@ -19,6 +19,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 from agx_scripts.git import pull
 from agx_scripts.maintenance import bleachbit, cleanup, common, disks, packages
 from agx_scripts.utils.misc import print_info
+from agx_scripts.utils.paths import REPO_DIR
 from agx_scripts.utils.root import alert_if_root
 from agx_scripts.utils.run import run_interactive
 
@@ -31,7 +32,7 @@ def git_pull() -> None:
     :raises SystemExit: if the pull fails, as the root part should not be run with an unexpected version
     """
     print_info("Updating the linux-scripts repository")
-    result = pull.pull(common.REPO_DIR)
+    result = pull.pull(REPO_DIR)
     logger.info("git pull returned %s with output:\n%s", result.returncode, result.output)
     pull.print_result(result, color=sys.stdout.isatty() and "NO_COLOR" not in os.environ)
     if result.returncode:

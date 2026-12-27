@@ -168,6 +168,12 @@ class StorageTestCase(unittest.TestCase):
         assert self.run_command.call_args.kwargs["stderr"] is None
         assert f"Checking smartctl data for {DISK_PATH} failed" in self.stderr.getvalue()
 
+    def test_smartctl_info_name(self) -> None:
+        """The output files can be named, also if the name contains a dot."""
+        storage.smartctl_info(DISK_PATH, output_dir=self.directory, name="ata-Model_1.2_start")
+        assert sorted(path.name for path in self.directory.iterdir()) == [
+            "ata-Model_1.2_start.json", "ata-Model_1.2_start.txt"]
+
     def test_smartctl_info_invalid(self) -> None:
         """Output that is not from smartctl is returned as text, and no JSON file is created for it."""
         self.run_command.side_effect = lambda command, **_: subprocess.CompletedProcess(command, 1, stdout="error")

@@ -3,6 +3,7 @@
 import os
 import pathlib
 import subprocess
+import tempfile
 import types
 import unittest
 from unittest import mock
@@ -68,37 +69,72 @@ class EraseHddTestCase(EraseTestCase):
     module = erase_and_check_hdd
 
     def setUp(self) -> None:
-        """Mock also the log directory and the questions."""
+        """Mock also the information of the disk, the time and the questions."""
         super().setUp()
-        self.enterContext(mock.patch.object(erase_and_check_hdd, "LOG_DIR"))
+        self.directory: pathlib.Path = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.data: dict[str, dict[str, int]] = {}
+        self.enterContext(mock.patch.object(erase_and_check_hdd, "Disk"))
+        self.enterContext(mock.patch.object(
+            erase_and_check_hdd, "persistent_path", return_value="/dev/disk/by-id/ata-Model_1.2"))
+        self.enterContext(mock.patch.object(erase_and_check_hdd, "hdparm_info", return_value="hdparm output"))
+        self.smartctl_info: mock.MagicMock = self.enterContext(
+            mock.patch.object(erase_and_check_hdd, "smartctl_info", side_effect=lambda *_, **__: (self.data, "")))
+        self.enterContext(mock.patch.object(erase_and_check_hdd, "get_timestamp", side_effect=["start", "end"] * 3))
+        self.rerun_as_root: mock.MagicMock = self.enterContext(
+            mock.patch.object(erase_and_check_hdd, "rerun_as_root"))
         self.yes_or_no: mock.MagicMock = self.enterContext(
             mock.patch.object(erase_and_check_hdd, "yes_or_no", return_value=False))
+
+    def _main(self) -> None:
+        erase_and_check_hdd.main([str(DISK)], report_dir=self.directory)
 
     def test_healthy(self) -> None:
         """A healthy disk is erased without additional questions. A failed optional SMART command is not an issue."""
         for code in (0, 0b100):
             self.commands.clear()
-            self.outputs["--all"] = (code, [])
+            self.data = {"smartctl": {"exit_status": code}}
             with self.subTest(code=code):
-                erase_and_check_hdd.main([str(DISK)])
-                assert [command[0] for command in self.commands] == [
-                    "hdparm", "smartctl", "badblocks", "smartctl", "smartctl"]
+                self._main()
+                assert [command[0] for command in self.commands] == ["badblocks", "smartctl"]
         self.yes_or_no.assert_not_called()
 
+    def test_files(self) -> None:
+        """The files are named after the disk and the start and end times."""
+        self.data = {"smartctl": {"exit_status": 0}}
+        self._main()
+        assert (self.directory / "hdparm" / "ata-Model_1.2_start.txt").read_text() == "hdparm output"
+        assert str(self.directory / "badblocks" / "ata-Model_1.2_start.txt") in self.commands[0]
+        assert self.smartctl_info.call_args_list == [
+            mock.call("/dev/disk/by-id/ata-Model_1.2", output_dir=self.directory / "smartctl", name=name)
+            for name in ("ata-Model_1.2_start", "ata-Model_1.2_end")]
+
+    def test_root(self) -> None:
+        """The directories are created as the user before switching to root."""
+        self.rerun_as_root.side_effect = SystemExit
+        with pytest.raises(SystemExit):
+            self._main()
+        assert sorted(path.name for path in self.directory.iterdir()) == ["badblocks", "hdparm", "smartctl"]
+        self.rerun_as_root.assert_called_once_with(erase_and_check_hdd.__file__, [str(DISK)])
+        assert not self.commands
+
     def test_errors(self) -> None:
-        """The user is asked whether to erase a disk that has errors."""
-        for code in (0b10, 0b1000, 0b1000000):
-            self.outputs["--all"] = (code, [])
-            with self.subTest(code=code), pytest.raises(SystemExit):
-                erase_and_check_hdd.main([str(DISK)])
-        assert not self._ran("badblocks")
+        """The user is asked whether to erase a disk that has errors or the SMART data of which is not available."""
+        for data in ({"smartctl": {"exit_status": code}} for code in (0b10, 0b1000, 0b1000000)):
+            self.data = data
+            with self.subTest(data=data), pytest.raises(SystemExit):
+                erase_and_check_hdd.check_smart(self.data)
+        self.data = {}
+        with pytest.raises(SystemExit):
+            self._main()
+        assert not self.commands
 
     def test_declined(self) -> None:
         """Nothing is erased if the user declines."""
+        self.data = {"smartctl": {"exit_status": 0}}
         self.confirm.side_effect = SystemExit
         with pytest.raises(SystemExit):
-            erase_and_check_hdd.main([str(DISK)])
-        assert not self._ran("badblocks")
+            self._main()
+        assert not self.commands
 
 
 class EraseNvmeTestCase(EraseTestCase):

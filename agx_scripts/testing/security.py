@@ -19,6 +19,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 from agx_scripts.git import pull
 from agx_scripts.utils.download import download_file
 from agx_scripts.utils.misc import line_buffer_stdout, print_info
+from agx_scripts.utils.paths import REPO_DIR, REPORT_DIR
 from agx_scripts.utils.root import alert_if_root
 from agx_scripts.utils.run import run_interactive, run_tee
 
@@ -28,9 +29,8 @@ SCRIPT_DIR: pathlib.Path = pathlib.Path(__file__).resolve().parent
 LINPEAS_PATH: pathlib.Path = SCRIPT_DIR / "linpeas.sh"
 LINPEAS_URL: str = "https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh"
 #: Lynis is cloned next to this repository.
-LYNIS_DIR: pathlib.Path = SCRIPT_DIR.parent.parent.parent / "lynis"
+LYNIS_DIR: pathlib.Path = REPO_DIR.parent / "lynis"
 LYNIS_URL: str = "https://github.com/CISOfy/lynis"
-REPORT_DIR: pathlib.Path = SCRIPT_DIR / "report"
 
 
 def install_linpeas() -> None:

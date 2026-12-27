@@ -6,9 +6,9 @@ import logging
 import pathlib
 import time
 
+from agx_scripts.utils.paths import LOG_DIR
+
 PACKAGE_DIR: pathlib.Path = pathlib.Path(__file__).resolve().parent
-REPO_DIR: pathlib.Path = PACKAGE_DIR.parent.parent
-LOG_DIR: pathlib.Path = REPO_DIR / "logs"
 #: The root part is run with the system Python instead of e.g. a virtual environment of the user.
 SYSTEM_PYTHON: str = "/usr/bin/python3"
 

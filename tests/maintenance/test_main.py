@@ -8,6 +8,7 @@ import pytest
 from agx_scripts.git import pull
 from agx_scripts.maintenance import __main__ as maintenance_main
 from agx_scripts.maintenance import common, sudo
+from tests.helpers import REPO_PATH
 
 
 class MainTestCase(unittest.TestCase):
@@ -16,14 +17,14 @@ class MainTestCase(unittest.TestCase):
     def test_git_pull(self) -> None:
         """Check that the repository is pulled and that a failed pull stops the script."""
         for returncode in (0, 1):
-            result = pull.PullResult(common.REPO_DIR, returncode, "output\n")
+            result = pull.PullResult(REPO_PATH, returncode, "output\n")
             with mock.patch.object(pull, "pull", return_value=result) as pull_mock, mock.patch("builtins.print"):
                 if returncode:
                     with pytest.raises(SystemExit):
                         maintenance_main.git_pull()
                 else:
                     maintenance_main.git_pull()
-            pull_mock.assert_called_once_with(common.REPO_DIR)
+            pull_mock.assert_called_once_with(REPO_PATH)
 
     def test_sudo_command(self) -> None:
         """Check that the relevant arguments are passed to the root part."""

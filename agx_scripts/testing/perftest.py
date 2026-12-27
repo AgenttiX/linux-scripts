@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 """Run performance benchmarks and save the results together with the system information.
 
-The results are saved to ``agx_scripts/testing/report/``. Its old contents are removed.
+The results are saved to ``reports/report/`` in the repository root. Its old contents are removed.
 Geekbench uploads its results to the Geekbench Browser.
 
 Should be run as a normal user. Uses sudo for the steps that require root privileges.
@@ -20,9 +20,10 @@ import sys
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 from agx_scripts.install import apt
-from agx_scripts.testing import report, security
+from agx_scripts.testing import report
 from agx_scripts.utils.download import download_file
 from agx_scripts.utils.misc import line_buffer_stdout, print_info
+from agx_scripts.utils.paths import REPORT_DIR
 from agx_scripts.utils.root import alert_if_root
 from agx_scripts.utils.run import run_interactive, run_tee, tool_exists
 
@@ -123,7 +124,7 @@ def run_suites() -> list[str]:
     return [script.name for script in scripts if run_interactive([str(script)], check=False)]
 
 
-def main(argv: list[str] | None = None, directory: pathlib.Path = security.REPORT_DIR) -> None:
+def main(argv: list[str] | None = None, directory: pathlib.Path = REPORT_DIR) -> None:
     """Install and run the benchmarks.
 
     :param argv: command-line arguments, defaults to ``sys.argv[1:]``

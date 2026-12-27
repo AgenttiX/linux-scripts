@@ -97,7 +97,9 @@ ssh/sga_linux_amd64
 agx_scripts/testing/geekbench/Geekbench*
 agx_scripts/testing/linpeas.sh
 agx_scripts/testing/lynis
+# The reports were here before they were moved to reports/, and contain private information.
 agx_scripts/testing/report
+/reports
 xournalpp/autosave
 xournalpp/errorlogs
 xournalpp/metadata

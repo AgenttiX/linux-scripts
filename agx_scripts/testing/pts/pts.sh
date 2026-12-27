@@ -5,7 +5,8 @@ set -euo pipefail
 # https://github.com/phoronix-test-suite/phoronix-test-suite/blob/master/documentation/phoronix-test-suite.md
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
-DIR="$(dirname "${SCRIPT_DIR}")/report/pts"
+REPO_DIR="$(dirname "$(dirname "$(dirname "${SCRIPT_DIR}")")")"
+DIR="${REPO_DIR}/reports/report/pts"
 mkdir -p "${DIR}"
 
 phoronix-test-suite system-info |& tee "${DIR}/system-info.txt"

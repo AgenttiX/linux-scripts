@@ -5,7 +5,8 @@ set -euo pipefail
 # A failing benchmark does not prevent running the others, as e.g. some of the GPU APIs may not be available.
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
-DIR="$(dirname "${SCRIPT_DIR}")/report/geekbench"
+REPO_DIR="$(dirname "$(dirname "$(dirname "${SCRIPT_DIR}")")")"
+DIR="${REPO_DIR}/reports/report/geekbench"
 mkdir -p "${DIR}"
 
 # Run a Geekbench binary once for each of the given argument strings and save the output.

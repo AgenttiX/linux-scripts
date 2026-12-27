@@ -44,6 +44,7 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
   - `security`: Scripts for configuring security features and erasing disks.
     `erase_and_check_hdd.py`, `erase_and_check_usb.py`, `erase_nvme_ssd.py` and `erase_sata_ssd.py`
     erase disks of the respective types. They refuse to erase disks that are in use, and ask for a confirmation.
+    `erase_and_check_hdd.py` saves its results in `reports/hdd/`. Run it as a normal user, and the others with sudo.
     `clear_history.py` clears the history of the current user, `firewall.py` configures UFW,
     `secure_boot_dkms.py` configures the Secure Boot keys for DKMS kernel modules,
     `banner/` configures the login banner of the SSH server,
@@ -60,7 +61,8 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     and `./agx_scripts/sysinfo/storage.py` to print the hdparm, SMART and RAID details of the storage devices.
   - `testing`: Performance and reliability testing scripts.
     Run `./agx_scripts/testing/report.py` (or `uv run -m agx_scripts.testing.report`) as a normal user to collect system information
-    and the results of the Lynis and LinPEAS security scanners to a `.7z` archive.
+    and the results of the Lynis and LinPEAS security scanners to `reports/report/`,
+    and to compress them to `reports/report_TIMESTAMP.7z`.
     Add `--no-security` to skip the scanners and `--no-report` to skip creating the archive.
     Run `./agx_scripts/testing/security.py` to run only the security scanners.
     `perftest.py` runs performance benchmarks, `disks.py` starts long SMART tests on all storage devices,

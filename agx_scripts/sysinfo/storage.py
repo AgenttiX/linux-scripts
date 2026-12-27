@@ -167,12 +167,14 @@ def persistent_path(disk: Disk) -> str:
     )
 
 
-def smartctl_info(disk_path: str, output_dir: Path | None = None) -> tuple[dict[str, Any], str]:
+def smartctl_info(
+        disk_path: str, output_dir: Path | None = None, name: str | None = None) -> tuple[dict[str, Any], str]:
     """Get the details of a disk with smartctl, and print a warning if it reports a failure.
 
     :param disk_path: path of the disk, e.g. "/dev/disk/by-id/ata-..." or "/dev/sda"
-    :param output_dir: existing directory in which to save the outputs as .json and .txt files named after the disk.
+    :param output_dir: existing directory in which to save the outputs as .json and .txt files.
         If not given, the outputs are not saved.
+    :param name: name of the output files without the suffix (default: name of the disk)
     :return: JSON output and text output of smartctl, both including its possible error messages.
         If smartctl could not be run, the JSON output is empty and not saved.
     """
@@ -190,7 +192,7 @@ def smartctl_info(disk_path: str, output_dir: Path | None = None) -> tuple[dict[
         data = json.loads(output)
         text = "\n".join(data["smartctl"]["output"])
     if output_dir is not None:
-        name = Path(disk_path).name
+        name = name or Path(disk_path).name
         if data:
             # The original output is saved, as converting the parsed data back to JSON could alter e.g. large numbers.
             (output_dir / f"{name}.json").write_text(output, encoding="utf-8")
