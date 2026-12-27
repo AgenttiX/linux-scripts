@@ -3,7 +3,7 @@
 
 Should be run as a normal user. Uses sudo for the steps that require root privileges.
 
-Usage: ``./testing/stability_test.py``, or ``python3 -m testing.stability_test`` in the repository directory.
+Usage: ``./testing/stability.py``, or ``python3 -m testing.stability`` in the repository directory.
 """
 
 # TODO: Work in progress

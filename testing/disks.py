@@ -6,7 +6,7 @@ The results can be viewed later with ``sudo smartctl --all /dev/DEVICE``.
 
 Should be run as a normal user. Uses sudo for the steps that require root privileges.
 
-Usage: ``./testing/disk_test.py``, or ``uv run -m testing.disk_test`` in the repository directory.
+Usage: ``./testing/disks.py``, or ``uv run -m testing.disks`` in the repository directory.
 """
 
 import argparse

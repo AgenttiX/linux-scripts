@@ -1,4 +1,4 @@
-"""Tests for ./testing/disk_test.py."""
+"""Tests for ./testing/disks.py."""
 
 import contextlib
 import io
@@ -7,7 +7,7 @@ from unittest import mock
 
 import pytest
 
-from testing import disk_test
+from testing import disks
 
 
 class DiskTestTestCase(unittest.TestCase):
@@ -16,17 +16,17 @@ class DiskTestTestCase(unittest.TestCase):
     def setUp(self) -> None:
         """Mock running the commands."""
         self.enterContext(contextlib.redirect_stdout(io.StringIO()))
-        self.enterContext(mock.patch.object(disk_test, "alert_if_root"))
-        self.enterContext(mock.patch.object(disk_test, "list_disks", return_value=["/dev/sda", "/dev/nvme0"]))
-        self.install: mock.MagicMock = self.enterContext(mock.patch.object(disk_test.apt, "install"))
+        self.enterContext(mock.patch.object(disks, "alert_if_root"))
+        self.enterContext(mock.patch.object(disks, "list_disks", return_value=["/dev/sda", "/dev/nvme0"]))
+        self.install: mock.MagicMock = self.enterContext(mock.patch.object(disks.apt, "install"))
         self.run_interactive: mock.MagicMock = self.enterContext(
-            mock.patch.object(disk_test, "run_interactive", return_value=0))
+            mock.patch.object(disks, "run_interactive", return_value=0))
         self.which: mock.MagicMock = self.enterContext(
-            mock.patch.object(disk_test.shutil, "which", return_value="/usr/sbin/smartctl"))
+            mock.patch.object(disks.shutil, "which", return_value="/usr/sbin/smartctl"))
 
     def test_main(self) -> None:
         """The test is started on all disks."""
-        disk_test.main([])
+        disks.main([])
         assert self.run_interactive.call_args_list == [
             mock.call(["smartctl", "--test=long", disk], check=False, sudo=True) for disk in ("/dev/sda", "/dev/nvme0")]
         self.install.assert_not_called()
@@ -35,13 +35,13 @@ class DiskTestTestCase(unittest.TestCase):
         """A failing disk does not prevent testing the others."""
         self.run_interactive.side_effect = [4, 0]
         with pytest.raises(SystemExit, match=r"failed for: /dev/sda$"):
-            disk_test.main([])
+            disks.main([])
         assert self.run_interactive.call_count == 2
 
     def test_main_install(self) -> None:
         """Smartmontools is installed if necessary, and the script stops if it's still not available."""
         self.which.return_value = None
         with pytest.raises(SystemExit, match="not found"):
-            disk_test.main([])
+            disks.main([])
         self.install.assert_called_once_with(["smartmontools"])
         self.run_interactive.assert_not_called()

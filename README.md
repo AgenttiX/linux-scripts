@@ -61,8 +61,8 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
   and the results of the Lynis and LinPEAS security scanners to a `.7z` archive.
   Add `--no-security` to skip the scanners and `--no-report` to skip creating the archive.
   Run `./testing/security.py` to run only the security scanners.
-  `perftest.py` runs performance benchmarks, `disk_test.py` starts long SMART tests on all storage devices,
-  `stability_test.py` tests the CPU and RAM, and `f3.py` tests the capacity and integrity of flash memory.
+  `perftest.py` runs performance benchmarks, `disks.py` starts long SMART tests on all storage devices,
+  `stability.py` tests the CPU and RAM, and `f3.py` tests the capacity and integrity of flash memory.
 - `tests`: Unit tests for the scripts in this repository
 - `tmux`: tmux terminal multiplexer configs
 - `usbip`: USB/IP configs for passing USB devices over IP
