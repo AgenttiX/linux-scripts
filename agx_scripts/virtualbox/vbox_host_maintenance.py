@@ -6,7 +6,6 @@ This requires that the free space in the guests has already been zeroed.
 
 from collections.abc import Iterable
 import pathlib
-import subprocess
 import sys
 
 # Allow running this file directly as a script.
@@ -22,10 +21,7 @@ def optimize_image(path: str) -> None:
     :raises CalledProcessError: if compacting fails
     """
     print(f"Optimizing {path}")
-    command = ["vboxmanage", "modifymedium", "disk", path, "--compact"]
-    return_code = run_live(command)
-    if return_code:
-        raise subprocess.CalledProcessError(return_code, command)
+    run_live(["vboxmanage", "modifymedium", "disk", path, "--compact"], check=True)
 
 
 def parse_image_paths(lines: Iterable[str]) -> list[str]:

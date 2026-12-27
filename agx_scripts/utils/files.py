@@ -3,11 +3,27 @@
 Only the Python standard library is used, as this is also run with the system Python as root.
 """
 
+from collections.abc import Callable
 import os
 import pathlib
 import tempfile
 
 from agx_scripts.utils.run import run_interactive
+
+
+def edit_file(path: pathlib.Path, edit: Callable[[str], str]) -> bool:
+    """Edit a text file atomically, preserving its permissions.
+
+    :param path: path of the file
+    :param edit: function that takes the old content and returns the new content
+    :return: whether the file was changed
+    """
+    old = path.read_text()
+    new = edit(old)
+    if new == old:
+        return False
+    write_file(path, new, mode=path.stat().st_mode & 0o777)
+    return True
 
 
 def install_file(source: pathlib.Path, target: pathlib.Path, mode: int = 0o644) -> None:

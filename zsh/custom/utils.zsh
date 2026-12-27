@@ -62,7 +62,7 @@ clear-allure() {
 clear-history() {
   local dir
   dir="$(git-repo-dir linux-scripts)" || return
-  "${dir}/security/clear_history.sh"
+  "${dir}/agx_scripts/security/clear_history.py"
 }
 
 fix-kde() {

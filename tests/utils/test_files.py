@@ -11,6 +11,17 @@ from agx_scripts.utils import files
 class FilesTestCase(unittest.TestCase):
     """Tests for the file utilities."""
 
+    def test_edit_file(self) -> None:
+        """Check that a file is written only if it changes, and that its permissions are preserved."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir) / "file"
+            path.write_text("old")
+            path.chmod(0o600)
+            assert files.edit_file(path, lambda text: text.replace("old", "new"))
+            assert path.read_text() == "new"
+            assert path.stat().st_mode & 0o777 == 0o600
+            assert not files.edit_file(path, lambda text: text.replace("old", "new"))
+
     def test_install_file(self) -> None:
         """Check that files are installed as root with the given mode."""
         with mock.patch.object(files, "run_interactive") as run:

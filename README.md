@@ -37,8 +37,18 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     Run with `--help` to see the options, e.g. `--deep` for deep cleaning.
     `kernel_remover.py` removes old kernel versions, `fix_boot_issues.sh` repairs packages and the boot configuration,
     and `kubuntu_release_upgrade.sh` upgrades to a new Kubuntu release with proper logging.
+  - `media`: Scripts for downloading and processing media.
+    `yt-dlp-playlist` saves the data of a playlist as text and JSON files without downloading the videos.
   - `pgp`: PGP configs and utilities, e.g. converting ASCII-armored keys to the binary format
   - `pycharm`: PyCharm configs
+  - `security`: Scripts for configuring security features and erasing disks.
+    `erase_and_check_hdd.py`, `erase_and_check_usb.py`, `erase_nvme_ssd.py` and `erase_sata_ssd.py`
+    erase disks of the respective types. They refuse to erase disks that are in use, and ask for a confirmation.
+    `clear_history.py` clears the history of the current user, `firewall.py` configures UFW,
+    `secure_boot_dkms.py` configures the Secure Boot keys for DKMS kernel modules,
+    `banner/` configures the login banner of the SSH server,
+    and `unattended_upgrades/` configures automatic updates.
+  - `ssh`: Python utilities for configuring SSH. The SSH configs are in `ssh/` in the repository root.
   - `startup`: startup scripts. ` agx_startup.py` is run as root by `agx-startup.service`,
     and `agx-user-startup.sh` is run by `agx-user-startup.desktop` as the current user.
   - `sysinfo`: Prints the hardware and OS details needed for a performance testing report.

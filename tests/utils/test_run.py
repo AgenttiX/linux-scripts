@@ -77,6 +77,11 @@ class RunTestCase(unittest.TestCase):
         assert [record.getMessage() for record in logs.records][1:] == [
             "Progress OK", "end", "Return code: 3"]
 
+    def test_run_live_check(self) -> None:
+        """Check that a failure is an error if requested."""
+        with contextlib.redirect_stdout(io.TextIOWrapper(io.BytesIO())), pytest.raises(subprocess.CalledProcessError):
+            run.run_live([sys.executable, "-c", "raise SystemExit(3)"], check=True)
+
     def test_run_tee(self) -> None:
         """Check that stdout and stderr are both shown and saved in order, and the return code is returned."""
         script = "import sys; print(1, flush=True); print(2, file=sys.stderr); print(3, end=''); sys.exit(4)"

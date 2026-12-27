@@ -175,14 +175,16 @@ def run_interactive(command: Sequence[str], check: bool = True, sudo: bool = Fal
     return return_code
 
 
-def run_live(command: Sequence[str], sudo: bool = False) -> int:
+def run_live(command: Sequence[str], check: bool = False, sudo: bool = False) -> int:
     """Run a command so that its output is shown live, including progress indicators, and also logged.
 
     Lines are logged once they are complete, without the intermediate states of the progress indicators.
 
     :param command: command and its arguments
+    :param check: whether to check the return code and raise an error accordingly
     :param sudo: run the command as sudo if not already root
     :return: return code of the command
+    :raises CalledProcessError: if check is True and the command fails
     """
     pending = b""
 
@@ -200,6 +202,8 @@ def run_live(command: Sequence[str], sudo: bool = False) -> int:
     return_code = _stream_output(command, handle_chunk, sudo=sudo)
     log_line(pending)
     logger.info("Return code: %s", return_code)
+    if check and return_code:
+        raise sp.CalledProcessError(return_code, command)
     return return_code
 
 

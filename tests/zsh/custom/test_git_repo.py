@@ -51,8 +51,8 @@ class ZshGitRepoTestCase(unittest.TestCase):
             base = self.home / parent
             for repo in ("agx-ai", "linux-scripts"):
                 (base / repo).mkdir(parents=True)
-            script = base / "linux-scripts" / "security" / "clear_history.sh"
-            script.parent.mkdir()
+            script = base / "linux-scripts" / "agx_scripts" / "security" / "clear_history.py"
+            script.parent.mkdir(parents=True)
             script.write_text("#!/bin/sh\necho cleared\n")
             script.chmod(0o755)
             for command, expected in (

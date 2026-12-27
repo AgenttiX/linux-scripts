@@ -22,6 +22,21 @@ def _run_apt(*args: str | os.PathLike[str]) -> None:
         raise SystemExit(f"Running apt failed: {e}") from e
 
 
+def ensure_command(command: str, package: str) -> None:
+    """Install a package if the command that it provides is not available.
+
+    :param command: name of the command
+    :param package: name of the package
+    :raises SystemExit: if the command is still not available
+    """
+    if utils.command_exists(command):
+        return
+    print(f'The command "{command}" was not found. Installing the package "{package}".', flush=True)
+    install([package], update=True)
+    if not utils.command_exists(command):
+        raise SystemExit(f'The command "{command}" was not found.')
+
+
 def install(packages: Sequence[str | os.PathLike[str]], update: bool = False, assume_yes: bool = False) -> None:
     """Install packages with apt, using sudo if not already root.
 

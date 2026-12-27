@@ -85,8 +85,14 @@ dev = [
     "pytest >= 9.1.1",
     "pytest-cov >= 7.1.0",
     "ruff >= 0.16.6",
-    "types-python-xlib >= 0.33.0.20261101"
+    "types-python-xlib >= 0.33.0.20261101",
+    # For testing and type checking the scripts that use yt-dlp, without the optional dependencies of yt-dlp
+    "types-yt-dlp >= 2026.12.12.20261227",
+    "yt-dlp >= 2026.12.12"
 ]
+
+[project.scripts]
+yt-dlp-playlist = "agx_scripts.media.yt_dlp_playlist:main"
 
 [project.urls]
 Repository = "https://github.com/AgenttiX/linux-scripts"

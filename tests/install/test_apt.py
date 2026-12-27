@@ -23,6 +23,18 @@ class AptTestCase(unittest.TestCase):
         self.is_root: mock.MagicMock = self.enterContext(mock.patch.object(apt.utils, "is_root", return_value=False))
         self.run_command: mock.MagicMock = self.enterContext(mock.patch.object(apt.utils, "run"))
 
+    def test_ensure_command(self) -> None:
+        """The package is installed only if the command is missing, and the command has to be available after that."""
+        apt.ensure_command("command", "package")
+        self.run_command.assert_not_called()
+        # The second call is for apt.
+        self.command_exists.side_effect = [False, True, True]
+        apt.ensure_command("command", "package")
+        assert self.run_command.call_args_list[-1] == mock.call(["sudo", "apt", "install", "package"])
+        self.command_exists.side_effect = [False, True, False]
+        with pytest.raises(SystemExit, match="not found"):
+            apt.ensure_command("command", "package")
+
     def test_install(self) -> None:
         """The package lists are updated only when requested."""
         install = mock.call(["sudo", "apt", "install", "a", "b"])

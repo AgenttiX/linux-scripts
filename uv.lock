@@ -33,6 +33,8 @@ dev = [
     { name = "pytest-cov" },
     { name = "ruff" },
     { name = "types-python-xlib" },
+    { name = "types-yt-dlp" },
+    { name = "yt-dlp" },
 ]
 
 [package.metadata]
@@ -55,6 +57,8 @@ dev = [
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "ruff", specifier = ">=0.16.6" },
     { name = "types-python-xlib", specifier = ">=0.33.0.20261101" },
+    { name = "types-yt-dlp", specifier = ">=2026.12.12.20261227" },
+    { name = "yt-dlp", specifier = ">=2026.12.12" },
 ]
 
 [[package]]
@@ -903,6 +907,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/bc/45/587ec2376970a4c944cf45339cb30c23d3a0ddd1e04974dc02e0ec96f70f/types_python_xlib-0.33.0.20261206.tar.gz", hash = "sha256:dc317aea71b26972bb8dba18eb1fe2e2c4ce09ea679ff0909ed5b074d9393103", size = 55607, upload-time = "2026-12-06T09:36:03.633Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ac/1d/6318e92d9d48f72f7efdbc39ee0c507887b1d41511106efd3c58522e3df4/types_python_xlib-0.33.0.20261206-py3-none-any.whl", hash = "sha256:eff28428cd8679965ecbe995f373a68099bb21f4dd668e58436885903f9fdc25", size = 67702, upload-time = "2026-12-06T09:36:02.872Z" },
+]
+
+[[package]]
+name = "types-yt-dlp"
+version = "2026.12.12.20261227"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e7/e3/ea728c37092623829989babc7aef22daad001f6447823417c9cd50fcca80/types_yt_dlp-2026.12.12.20261227.tar.gz", hash = "sha256:55d4dca1d8209569217cf3be03605bf11925743143ad526c121ddf9b06abf33c", size = 43188, upload-time = "2026-12-27T07:55:46.653Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1b/27/e6666b167876e642eb38a64b8743f4b4c1c6685779ffa4510f54c7f86def/types_yt_dlp-2026.12.12.20261227-py3-none-any.whl", hash = "sha256:572c47ab1ce270ce4535c8ee3d274af0ada5046f6c45c7a780789e2696eae55d", size = 55454, upload-time = "2026-12-27T07:55:45.708Z" },
 ]
 
 [[package]]

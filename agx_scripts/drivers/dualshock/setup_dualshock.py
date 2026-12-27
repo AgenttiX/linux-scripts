@@ -20,7 +20,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent.par
 from agx_scripts.drivers import udev
 from agx_scripts.install import apt
 from agx_scripts.install.utils import require_root
-from agx_scripts.utils.files import write_file
+from agx_scripts.utils.files import edit_file
 from agx_scripts.utils.run import run
 
 BLUETOOTH_INPUT_CONF: pathlib.Path = pathlib.Path("/etc/bluetooth/input.conf")
@@ -47,10 +47,7 @@ def enable_pairing_without_pin(path: pathlib.Path = BLUETOOTH_INPUT_CONF) -> Non
 
     :param path: path to the input config of BlueZ
     """
-    old = path.read_text()
-    new = old.replace("#ClassicBondedOnly=true", "ClassicBondedOnly=false")
-    if new != old:
-        write_file(path, new, mode=path.stat().st_mode & 0o777)
+    edit_file(path, lambda text: text.replace("#ClassicBondedOnly=true", "ClassicBondedOnly=false"))
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:

@@ -50,7 +50,7 @@ class VboxHostMaintenanceTestCase(unittest.TestCase):
 
     def test_failure(self) -> None:
         """Check that a failure stops the optimization."""
-        self.run_live.return_value = 1
+        self.run_live.side_effect = subprocess.CalledProcessError(1, [])
         with pytest.raises(subprocess.CalledProcessError):
             vbox_host_maintenance.main()
         self.run_live.assert_called_once()
