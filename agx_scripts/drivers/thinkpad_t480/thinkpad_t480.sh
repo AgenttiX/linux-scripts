@@ -47,13 +47,13 @@ echo "python-validity configured"
 echo "Installing Throttled"
 mkdir -p "${HOME}/Git"
 cd "${HOME}/Git"
-if [ -d "${HOME}/Git/throttled" ] {
+if [ -d "${HOME}/Git/throttled" ]; then
   cd "${HOME}/Git/throttled"
   git pull
-} else {
+else
   git clone https://github.com/erpalma/throttled.git
   cd "${HOME}/Git/throttled"
-}
+fi
 sudo ./install.sh
 # Todo: add Throttled config here
 

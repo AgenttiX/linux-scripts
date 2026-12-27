@@ -8,9 +8,9 @@ if [ "${EUID}" -ne 0 ]; then
    exit 1
 fi
 
-for DRIVE in $(mount -lt cifs | sed 's/.*on \(\/.\+\) type.*/\1/') do
+while IFS= read -r DRIVE; do
   echo "Unmounting ${DRIVE}"
-  umount "${DRIVE}"
-  umount -l "${DRIVE}"
-done
+  # Fall back to a lazy unmount if the share is busy or unreachable.
+  umount "${DRIVE}" || umount -l "${DRIVE}"
+done < <(mount -lt cifs | sed 's/.*on \(\/.\+\) type.*/\1/')
 echo "All CIFS network shares are now unmounted."
