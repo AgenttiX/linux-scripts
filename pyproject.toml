@@ -69,6 +69,15 @@ dependencies = [
 ]
 requires-python = ">=3.14"
 
+[project.optional-dependencies]
+yt-dlp = [
+    # The extras of yt-dlp cover the Python packages of its dependency list.
+    # https://github.com/yt-dlp/yt-dlp#dependencies
+    # The other recommended dependencies have to be installed separately, e.g. "sudo apt install ffmpeg".
+    # The xattr packages of the list are only for macOS and BSD.
+    "yt-dlp[curl-cffi, default, deno, secretstorage] >= 2026.12.12",
+]
+
 [dependency-groups]
 dev = [
     "prek >= 0.5.10",

@@ -81,6 +81,7 @@ UTILS_PACKAGES = (
     "dirmngr",  # Required by asdf-nodejs
     "dislocker",
     "fastfetch",
+    "ffmpeg",
     "gawk",  # Required by asdf-nodejs
     "gh",  # GitHub CLI
     "git-delta",
@@ -92,8 +93,8 @@ UTILS_PACKAGES = (
     "socat",  # Required by Claude Code sandbox
     "ssh-tools",
     "texlive-full", "traceroute", "wget", "wireguard", "xindy",
-    # The yt-dlp apt package may not be up to date. In this case, use pip to install the latest version.
-    "yt-dlp",
+    # The yt-dlp apt package may not be up to date. Use the yt-dlp requirements extra of pyproject.toml instead.
+    # "yt-dlp",
     "zsh",
 )
 

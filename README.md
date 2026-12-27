@@ -94,6 +94,7 @@ These can be symlinked to `~/` where needed.
 The Python dependencies are managed with [uv](https://docs.astral.sh/uv/).
 Run `uv sync` to create the virtual environment in `.venv/`,
 and `uv run pytest` to run the unit tests.
+Run `uv sync --extra yt-dlp` to also install [yt-dlp](https://github.com/yt-dlp/yt-dlp) and its optional dependencies.
 
 ## Licensing
 [![FOSSA Status](https://app.fossa.com/api/projects/custom%2B5825%2Fgit%40github.com%3AAgenttiX%2Flinux-scripts.git.svg?type=large)](https://app.fossa.com/projects/custom%2B5825%2Fgit%40github.com%3AAgenttiX%2Flinux-scripts.git?ref=badge_large)
