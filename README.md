@@ -28,6 +28,8 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     It runs `./agx_scripts/install/install_sudo.py` with sudo.
     Add `--sources` to configure the apt repositories as well, e.g. on the first run.
     `fix_ubuntu_firefox.sh` replaces the Firefox snap with the package from the Mozilla PPA.
+  - `kde`: KDE Plasma configuration scripts.
+    `fix_wobbly_windows.py` disables the Wobbly Windows effect persistently.
   - `librenms`: LibreNMS configs
   - `maintenance`: General system maintenance: updates, cleaning, security scans, TRIM etc.
     Run `./agx_scripts/maintenance/__main__.py` (or `python3 -m agx_scripts.maintenance`) as a normal user.
@@ -54,6 +56,7 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     `perftest.py` runs performance benchmarks, `disks.py` starts long SMART tests on all storage devices,
     `stability.py` tests the CPU and RAM, and `f3.py` tests the capacity and integrity of flash memory.
   - `utils`: Shared Python utilities for the scripts, e.g. `run.py` for running commands and `download.py`
+  - `virtualbox`: VirtualBox maintenance scripts
   - `wacom`: Custom script for configuring Wacom tablets.
      Requires X11 and doesn't work on Wayland.
      Use Kubuntu's settings GUI or the configs in `opentabletdriver/` instead.
@@ -61,7 +64,6 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
 - `games`: Scripts for installing and configuring games and emulators
 - `i3`: i3 window manager configs
 - `iperf`: Scripts for measuring network performance
-- `kde`: KDE Plasma configs
 - `luks-tpm`: Scripts for unlocking LUKS encrypted volumes with TPM
 - `neovim`: Neovim configs
 - `obs-studio`: OBS Studio configs
@@ -74,7 +76,6 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
 - `tests`: Unit tests for the scripts in this repository
 - `tmux`: tmux terminal multiplexer configs
 - `usbip`: USB/IP configs for passing USB devices over IP
-- `virtualbox`: VirtualBox maintenance scripts
 - `vscodium`: VSCodium configs for e.g. SSH remoting
 - `wireguard`: WireGuard configs, e.g. autostart script
 - `xournalpp`: Xournal++ configs. Symlinked to Xournal++'s config directory.

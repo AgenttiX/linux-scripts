@@ -7,6 +7,22 @@ import os
 import pathlib
 import tempfile
 
+from agx_scripts.utils.run import run_interactive
+
+
+def install_file(source: pathlib.Path, target: pathlib.Path, mode: int = 0o644) -> None:
+    """Copy a file so that the copy is owned by root, using sudo if not already root.
+
+    Missing parent directories of the target are created.
+
+    :param source: file to copy
+    :param target: path of the copy
+    :param mode: file permissions
+    :raises CalledProcessError: if copying fails
+    """
+    run_interactive(
+        ["install", "-D", "-o", "root", "-g", "root", "-m", f"{mode:o}", str(source), str(target)], sudo=True)
+
 
 def write_file(path: pathlib.Path, content: str | bytes, mode: int = 0o644) -> None:
     """Write a file atomically with the given permissions.

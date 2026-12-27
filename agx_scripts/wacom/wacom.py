@@ -3,7 +3,7 @@
 """Configuration script for drawing tablets.
 
 This script is based on X11 utilities and will unfortunately not yet work on Wayland.
-To run this script automatically when plugging in the tablet, please run "install_wacom.sh".
+To run this script automatically when plugging in the tablet, please run "install_wacom.py".
 
 This script works on X11 only, and not on Wayland.
 OpenTabletDriver supports Wayland as well, and it's a lot more comprehensive.

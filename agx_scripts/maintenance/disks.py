@@ -3,9 +3,9 @@
 import pathlib
 import shutil
 
-from agx_scripts.maintenance.common import REPO_DIR
 from agx_scripts.utils.misc import is_virtual, print_info, yes_or_no
 from agx_scripts.utils.run import run
+from agx_scripts.virtualbox import vbox_host_maintenance
 
 MDSTAT_PATH: pathlib.Path = pathlib.Path("/proc/mdstat")
 #: The directory /var/tmp is used instead of /tmp, as the latter may be on a ramdisk or a separate partition.
@@ -63,15 +63,12 @@ def trim() -> None:
 
 
 def virtualbox_host() -> None:
-    """Run the VirtualBox host maintenance script.
-
-    This does not work yet, as it does not capture output.
-    """
+    """Run the VirtualBox host maintenance script."""
     if shutil.which("virtualbox") is None:
         print_info("VirtualBox not found")
         return
     print_info("Running VirtualBox maintenance script.")
-    run([str(REPO_DIR / "virtualbox" / "vbox_host_maintenance.sh")])
+    vbox_host_maintenance.main()
 
 
 def zero_free_space() -> None:

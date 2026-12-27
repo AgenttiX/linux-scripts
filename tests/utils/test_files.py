@@ -3,12 +3,20 @@
 import pathlib
 import tempfile
 import unittest
+from unittest import mock
 
 from agx_scripts.utils import files
 
 
 class FilesTestCase(unittest.TestCase):
     """Tests for the file utilities."""
+
+    def test_install_file(self) -> None:
+        """Check that files are installed as root with the given mode."""
+        with mock.patch.object(files, "run_interactive") as run:
+            files.install_file(pathlib.Path("/source"), pathlib.Path("/target"), mode=0o755)
+        run.assert_called_once_with(
+            ["install", "-D", "-o", "root", "-g", "root", "-m", "755", "/source", "/target"], sudo=True)
 
     def test_write_file(self) -> None:
         """Check that files are written atomically with the given mode and without leftovers."""
