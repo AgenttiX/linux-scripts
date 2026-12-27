@@ -1,8 +1,8 @@
-"""Tests for ./install/asdf.py."""
+"""Tests for ./agx_scripts/install/asdf.py."""
 
 import unittest
 
-from install import asdf
+from agx_scripts.install import asdf
 from tests.install.helpers import HEADLESS_VM, KDE_LAPTOP
 
 

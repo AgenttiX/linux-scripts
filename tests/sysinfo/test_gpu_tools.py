@@ -1,9 +1,9 @@
-"""Tests for ./sysinfo/gpu_tools.py."""
+"""Tests for ./agx_scripts/sysinfo/gpu_tools.py."""
 
 import textwrap
 import unittest
 
-from sysinfo import gpu_tools
+from agx_scripts.sysinfo import gpu_tools
 
 VULKANINFO_OUTPUT: str = textwrap.dedent("""\
     ==========

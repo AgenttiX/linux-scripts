@@ -94,7 +94,7 @@ modem() {
   # Configure the integrated WWAN modem
   local dir
   dir="$(git-repo-dir linux-scripts)" || return
-  sudo "${dir}/drivers/modem.py" "${@}"
+  sudo "${dir}/agx_scripts/drivers/modem.py" "${@}"
 }
 
 owui2pdf() {

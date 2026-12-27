@@ -1,8 +1,8 @@
-"""Tests for ./install/utils.py."""
+"""Tests for ./agx_scripts/install/utils.py."""
 
 import unittest
 
-from install import utils as install_utils
+from agx_scripts.install import utils as install_utils
 from tests.install.helpers import HEADLESS_VM, KDE_LAPTOP
 
 

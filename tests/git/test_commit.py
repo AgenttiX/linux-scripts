@@ -1,4 +1,4 @@
-"""Tests for ./git/commit.py."""
+"""Tests for ./agx_scripts/git/commit.py."""
 
 import pathlib
 import subprocess
@@ -7,7 +7,7 @@ import unittest
 
 import pytest
 
-from git import commit
+from agx_scripts.git import commit
 
 
 class CommitTestCase(unittest.TestCase):

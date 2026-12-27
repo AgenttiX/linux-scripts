@@ -1,4 +1,4 @@
-"""Tests for ./pycharm/configure_pycharm.py."""
+"""Tests for ./agx_scripts/pycharm/configure_pycharm.py."""
 
 import os
 import pathlib
@@ -13,7 +13,7 @@ import unittest
 
 from tests.helpers import REPO_PATH, load_module
 
-SCRIPT = REPO_PATH / "pycharm" / "configure_pycharm.py"
+SCRIPT = REPO_PATH / "agx_scripts" / "pycharm" / "configure_pycharm.py"
 configure_pycharm: types.ModuleType = load_module("configure_pycharm", SCRIPT)
 
 

@@ -1,4 +1,4 @@
-"""Tests for ./testing/perftest.py."""
+"""Tests for ./agx_scripts/testing/perftest.py."""
 
 import contextlib
 import io
@@ -9,7 +9,7 @@ import urllib.error
 
 import pytest
 
-from testing import perftest
+from agx_scripts.testing import perftest
 
 DIRECTORY: pathlib.Path = pathlib.Path("/nonexistent/report")
 

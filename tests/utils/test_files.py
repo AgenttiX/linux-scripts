@@ -1,10 +1,10 @@
-"""Tests for ./utils/files.py."""
+"""Tests for ./agx_scripts/utils/files.py."""
 
 import pathlib
 import tempfile
 import unittest
 
-from utils import files
+from agx_scripts.utils import files
 
 
 class FilesTestCase(unittest.TestCase):

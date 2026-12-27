@@ -1,4 +1,4 @@
-"""Tests for ./utils/run.py."""
+"""Tests for ./agx_scripts/utils/run.py."""
 
 import contextlib
 import functools
@@ -13,7 +13,7 @@ from unittest import mock
 
 import pytest
 
-from utils import run
+from agx_scripts.utils import run
 
 
 class RunTestCase(unittest.TestCase):

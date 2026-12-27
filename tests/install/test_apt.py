@@ -1,4 +1,4 @@
-"""Tests for ./install/apt.py."""
+"""Tests for ./agx_scripts/install/apt.py."""
 
 import contextlib
 import io
@@ -9,7 +9,7 @@ from unittest import mock
 
 import pytest
 
-from install import apt
+from agx_scripts.install import apt
 
 
 class AptTestCase(unittest.TestCase):

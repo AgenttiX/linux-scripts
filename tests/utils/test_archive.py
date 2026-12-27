@@ -1,10 +1,10 @@
-"""Tests for ./utils/archive.py."""
+"""Tests for ./agx_scripts/utils/archive.py."""
 
 import pathlib
 import unittest
 from unittest import mock
 
-from utils import archive
+from agx_scripts.utils import archive
 
 
 class ArchiveTestCase(unittest.TestCase):

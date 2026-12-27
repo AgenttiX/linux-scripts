@@ -1,4 +1,4 @@
-"""Tests for ./testing/stability.py."""
+"""Tests for ./agx_scripts/testing/stability.py."""
 
 import contextlib
 import io
@@ -7,7 +7,7 @@ from unittest import mock
 
 import pytest
 
-from testing import stability
+from agx_scripts.testing import stability
 
 
 class StabilityTestTestCase(unittest.TestCase):

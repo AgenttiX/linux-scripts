@@ -1,4 +1,4 @@
-"""Tests for ./utils/download.py."""
+"""Tests for ./agx_scripts/utils/download.py."""
 
 import http.client
 import io
@@ -8,7 +8,7 @@ import urllib.request
 
 import pytest
 
-from utils import download
+from agx_scripts.utils import download
 
 
 class DownloadTestCase(unittest.TestCase):

@@ -1,8 +1,8 @@
-"""Tests for ./utils/misc.py."""
+"""Tests for ./agx_scripts/utils/misc.py."""
 
 import unittest
 
-from utils import misc
+from agx_scripts.utils import misc
 
 
 class UtilsTestCase(unittest.TestCase):

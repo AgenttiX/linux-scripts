@@ -1,10 +1,10 @@
-"""Tests for ./sysinfo/gpu.py."""
+"""Tests for ./agx_scripts/sysinfo/gpu.py."""
 
 import pathlib
 import unittest
 from unittest import mock
 
-from sysinfo import gpu
+from agx_scripts.sysinfo import gpu
 
 
 class TestGPU(unittest.TestCase):

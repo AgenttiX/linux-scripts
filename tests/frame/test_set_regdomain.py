@@ -1,4 +1,4 @@
-"""Tests for ./frame/set_regdomain.py."""
+"""Tests for ./agx_scripts/frame/set_regdomain.py."""
 
 import pathlib
 import tempfile
@@ -9,7 +9,7 @@ import pytest
 
 from tests.helpers import REPO_PATH, load_module
 
-SCRIPT = REPO_PATH / "frame" / "set_regdomain.py"
+SCRIPT = REPO_PATH / "agx_scripts" / "frame" / "set_regdomain.py"
 set_regdomain: types.ModuleType = load_module("set_regdomain", SCRIPT)
 
 PHY_INFO = """Wiphy phy1

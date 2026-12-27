@@ -37,18 +37,18 @@ venv
 *.tgz
 *.zip
 .zsh_history
-android/apps
-android/platform-tools
-android/platform-tools-latest-linux.zip
-crypto/ethminer
-crypto/ethminer.txt
-crypto/ethminer_config.sh
-crypto/nanominer-linux-*
-crypto/PhoenixMiner_*
-crypto/SRBMiner-*
-crypto/teamredminer
-crypto/teamredminer-v*
-drivers/backup
+agx_scripts/android/apps
+agx_scripts/android/platform-tools
+agx_scripts/android/platform-tools-latest-linux.zip
+agx_scripts/crypto/ethminer
+agx_scripts/crypto/ethminer.txt
+agx_scripts/crypto/ethminer_config.sh
+agx_scripts/crypto/nanominer-linux-*
+agx_scripts/crypto/PhoenixMiner_*
+agx_scripts/crypto/SRBMiner-*
+agx_scripts/crypto/teamredminer
+agx_scripts/crypto/teamredminer-v*
+agx_scripts/drivers/backup
 games/pcsx2/bios
 games/pcsx2/memcards
 games/rpcs3/captures
@@ -65,8 +65,8 @@ games/rpcs3/sounds
 games/rpcs3/uuid
 games/stepmania/StepMania-*
 geant4.*
-# Private Git config, linked or copied here by git/configure.py
-git/config_private
+# Private Git config, linked or copied here by agx_scripts/git/configure.py
+agx_scripts/git/config_private
 honeygain/honeygain.env
 id_rsa*
 keys/
@@ -94,10 +94,10 @@ pythia8*
 samba/cepces
 samba/sscep
 ssh/sga_linux_amd64
-testing/geekbench/Geekbench*
-testing/linpeas.sh
-testing/lynis
-testing/report
+agx_scripts/testing/geekbench/Geekbench*
+agx_scripts/testing/linpeas.sh
+agx_scripts/testing/lynis
+agx_scripts/testing/report
 xournalpp/autosave
 xournalpp/errorlogs
 xournalpp/metadata

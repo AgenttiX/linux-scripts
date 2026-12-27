@@ -1,8 +1,8 @@
-"""Tests for ./maintenance/common.py."""
+"""Tests for ./agx_scripts/maintenance/common.py."""
 
 import unittest
 
-from maintenance import common
+from agx_scripts.maintenance import common
 
 
 class CommonTestCase(unittest.TestCase):

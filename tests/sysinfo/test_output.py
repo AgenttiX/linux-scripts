@@ -1,8 +1,8 @@
-"""Tests for ./sysinfo/output.py."""
+"""Tests for ./agx_scripts/sysinfo/output.py."""
 
 import unittest
 
-from sysinfo import output
+from agx_scripts.sysinfo import output
 
 
 class TestOutput(unittest.TestCase):

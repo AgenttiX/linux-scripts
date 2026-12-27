@@ -1,4 +1,4 @@
-"""Tests for ./sysinfo/memory.py."""
+"""Tests for ./agx_scripts/sysinfo/memory.py."""
 
 import dataclasses
 import json
@@ -7,8 +7,8 @@ import typing as tp
 import unittest
 from unittest import mock
 
-from sysinfo import memory
-from sysinfo.models import MemoryModule
+from agx_scripts.sysinfo import memory
+from agx_scripts.sysinfo.models import MemoryModule
 
 DMIDECODE_OUTPUT: str = textwrap.dedent("""\
     # dmidecode 3.6

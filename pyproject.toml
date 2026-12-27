@@ -1,9 +1,9 @@
-# [build-system]
-# requires = ["uv_build >= 0.13.7, < 0.14"]
-# build-backend = "uv_build"
+[build-system]
+requires = ["uv_build >= 0.13.3, < 0.14"]
+build-backend = "uv_build"
 
 [project]
-name = "linux-scripts"
+name = "agx-scripts"
 version = "0.1.0"
 description = "A collection of GNU/Linux scripts"
 readme = "README.md"
@@ -146,6 +146,57 @@ force-sort-within-sections = true
 [tool.ruff.lint.pydocstyle]
 convention = "pep257"
 
-[tool.uv]
-# This repository is a collection of scripts, not an installable package.
-package = false
+[tool.uv.build-backend]
+module-name = "agx_scripts"
+module-root = ""
+# The build backend does not read .gitignore, so the local files in agx_scripts/ that must not be published
+# have to be excluded here as well. These apply to both the source distribution and the wheel.
+source-exclude = [
+    "*.7z",
+    "*.ab",
+    "*.apk",
+    "*.AppImage",
+    "*.appimage",
+    "*.bak",
+    "*.bin",
+    "*.BIN",
+    "*.bk",
+    "*.cache",
+    "*.dat",
+    "*.deb",
+    "*.deb.*",
+    "*.gpg",
+    "*.idx",
+    "*.iso",
+    "*.jar",
+    "*.log",
+    "*.mec",
+    "*.mcd",
+    "*.mcr",
+    "*.nvm",
+    "*.ps2",
+    "*.sha256",
+    "*.tar",
+    "*.tar.gz",
+    "*.tgz",
+    "*.zip",
+    "/agx_scripts/android/apps",
+    "/agx_scripts/android/platform-tools",
+    "/agx_scripts/android/platform-tools-latest-linux.zip",
+    "/agx_scripts/crypto/ethminer",
+    "/agx_scripts/crypto/ethminer.txt",
+    "/agx_scripts/crypto/ethminer_config.sh",
+    "/agx_scripts/crypto/nanominer-linux-*",
+    "/agx_scripts/crypto/PhoenixMiner_*",
+    "/agx_scripts/crypto/SRBMiner-*",
+    "/agx_scripts/crypto/teamredminer",
+    "/agx_scripts/crypto/teamredminer-v*",
+    "/agx_scripts/drivers/backup",
+    "/agx_scripts/git/config_private",
+    "keys",
+    "logs",
+    "/agx_scripts/testing/geekbench/Geekbench*",
+    "/agx_scripts/testing/linpeas.sh",
+    "/agx_scripts/testing/lynis",
+    "/agx_scripts/testing/report",
+]

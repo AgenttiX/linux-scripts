@@ -1,4 +1,4 @@
-"""Tests for ./sysinfo/iommu.py."""
+"""Tests for ./agx_scripts/sysinfo/iommu.py."""
 
 import contextlib
 import io
@@ -9,7 +9,7 @@ from unittest import mock
 
 import pytest
 
-from sysinfo import iommu
+from agx_scripts.sysinfo import iommu
 
 
 class IOMMUTestCase(unittest.TestCase):

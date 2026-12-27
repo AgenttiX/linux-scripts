@@ -1,4 +1,4 @@
-"""Tests for ./testing/disks.py."""
+"""Tests for ./agx_scripts/testing/disks.py."""
 
 import contextlib
 import io
@@ -7,7 +7,7 @@ from unittest import mock
 
 import pytest
 
-from testing import disks
+from agx_scripts.testing import disks
 
 
 class DiskTestTestCase(unittest.TestCase):

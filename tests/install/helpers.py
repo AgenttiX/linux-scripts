@@ -2,7 +2,7 @@
 
 import dataclasses
 
-from install import utils as install_utils
+from agx_scripts.install import utils as install_utils
 
 HEADLESS_VM: install_utils.SystemInfo = install_utils.SystemInfo(
     arch="amd64",

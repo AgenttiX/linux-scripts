@@ -7,71 +7,75 @@ This repository contains some GNU/Linux scripts I've found useful.
 For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
 
 ## Repository structure
-- `android`: Scripts for working with Android devices. Firmware flashing, backup, app installation etc.
+- `agx_scripts`: Directories that contain Python scripts. This is a Python package,
+  which can be built as the wheel `agx-scripts` with `uv build`.
+  - `android`: Scripts for working with Android devices. Firmware flashing, backup, app installation etc.
+  - `crypto`: Cryptocurrency mining
+  - `drivers`: Scripts for installing and configuring drivers.
+    `modem.py` configures the integrated WWAN modem of ThinkPad laptops.
+  - `frame`: Scripts for the Steam Frame VR headset.
+    `set_regdomain.py` sets the Wi-Fi regulatory domain for the Steam Frame wireless adapter both for this boot and persistently,
+    as otherwise its 6 GHz channels are disabled, and it may not find the hidden network of the headset.
+    Run with `--status` to only print the regulatory domains and the channel availability of the Wi-Fi adapters.
+    `disable_powersave.py` disables Wi-Fi power saving for the adapter both for this boot and persistently,
+    as Ubuntu enables it by default, and it can cause packet loss and stutter in the video stream.
+    Run with `--status` to only print the power saving state.
+    `python3 -m agx_scripts.frame` runs both.
+  - `git`: Git configs and scripts, e.g. `pull.py` for pulling all repositories in `~/Git`
+  - `images`: Scripts for converting images
+  - `install`: Software installation for Ubuntu-based systems. Includes also Flatpak, Snap and asdf.
+    Run `./agx_scripts/install/install.py` (or `python3 -m agx_scripts.install`) as a normal user.
+    It runs `./agx_scripts/install/install_sudo.py` with sudo.
+    Add `--sources` to configure the apt repositories as well, e.g. on the first run.
+    `fix_ubuntu_firefox.sh` replaces the Firefox snap with the package from the Mozilla PPA.
+  - `librenms`: LibreNMS configs
+  - `maintenance`: General system maintenance: updates, cleaning, security scans, TRIM etc.
+    Run `./agx_scripts/maintenance/__main__.py` (or `python3 -m agx_scripts.maintenance`) as a normal user.
+    It runs `./agx_scripts/maintenance/sudo.py` with sudo for the steps that require root privileges.
+    Run with `--help` to see the options, e.g. `--deep` for deep cleaning.
+    `kernel_remover.py` removes old kernel versions, `fix_boot_issues.sh` repairs packages and the boot configuration,
+    and `kubuntu_release_upgrade.sh` upgrades to a new Kubuntu release with proper logging.
+  - `pgp`: PGP configs and utilities, e.g. converting ASCII-armored keys to the binary format
+  - `pycharm`: PyCharm configs
+  - `startup`: startup scripts. ` agx_startup.py` is run as root by `agx-startup.service`,
+    and `agx-user-startup.sh` is run by `agx-user-startup.desktop` as the current user.
+  - `sysinfo`: Prints the hardware and OS details needed for a performance testing report.
+    Run `./agx_scripts/sysinfo/__main__.py` (or `python3 -m agx_scripts.sysinfo`).
+    Add `--json` for JSON output and a file name to save it.
+    Run with sudo to get the RAM details that are not available without root access.
+    `agx_scripts/sysinfo/dump.py` saves the raw output of various system information tools for `agx_scripts/testing/report.py`.
+    Run `./agx_scripts/sysinfo/iommu.py` to list the IOMMU groups and their devices,
+    and `./agx_scripts/sysinfo/storage.py` to print the hdparm, SMART and RAID details of the storage devices.
+  - `testing`: Performance and reliability testing scripts.
+    Run `./agx_scripts/testing/report.py` (or `uv run -m agx_scripts.testing.report`) as a normal user to collect system information
+    and the results of the Lynis and LinPEAS security scanners to a `.7z` archive.
+    Add `--no-security` to skip the scanners and `--no-report` to skip creating the archive.
+    Run `./agx_scripts/testing/security.py` to run only the security scanners.
+    `perftest.py` runs performance benchmarks, `disks.py` starts long SMART tests on all storage devices,
+    `stability.py` tests the CPU and RAM, and `f3.py` tests the capacity and integrity of flash memory.
+  - `utils`: Shared Python utilities for the scripts, e.g. `run.py` for running commands and `download.py`
+  - `wacom`: Custom script for configuring Wacom tablets.
+     Requires X11 and doesn't work on Wayland.
+     Use Kubuntu's settings GUI or the configs in `opentabletdriver/` instead.
 - `backup`: Backup scripts
-- `crypto`: Cryptocurrency mining
-- `drivers`: Scripts for installing and configuring drivers.
-  `modem.py` configures the integrated WWAN modem of ThinkPad laptops.
-- `frame`: Scripts for the Steam Frame VR headset.
-  `set_regdomain.py` sets the Wi-Fi regulatory domain for the Steam Frame wireless adapter both for this boot and persistently,
-  as otherwise its 6 GHz channels are disabled, and it may not find the hidden network of the headset.
-  Run with `--status` to only print the regulatory domains and the channel availability of the Wi-Fi adapters.
-  `disable_powersave.py` disables Wi-Fi power saving for the adapter both for this boot and persistently,
-  as Ubuntu enables it by default, and it can cause packet loss and stutter in the video stream.
-  Run with `--status` to only print the power saving state.
-  `python3 -m frame` runs both.
 - `games`: Scripts for installing and configuring games and emulators
-- `git`: Git configs and scripts, e.g. `pull.py` for pulling all repositories in `~/Git`
 - `i3`: i3 window manager configs
-- `images`: Scripts for converting images
-- `install`: Software installation for Ubuntu-based systems. Includes also Flatpak, Snap and asdf.
-  Run `./install/install.py` (or `python3 -m install`) as a normal user. It runs `./install/install_sudo.py` with sudo.
-  Add `--sources` to configure the apt repositories as well, e.g. on the first run.
-  `fix_ubuntu_firefox.sh` replaces the Firefox snap with the package from the Mozilla PPA.
 - `iperf`: Scripts for measuring network performance
 - `kde`: KDE Plasma configs
-- `librenms`: LibreNMS configs
 - `luks-tpm`: Scripts for unlocking LUKS encrypted volumes with TPM
-- `maintenance`: General system maintenance: updates, cleaning, security scans, TRIM etc.
-  Run `./maintenance/__main__.py` (or `python3 -m maintenance`) as a normal user.
-  It runs `./maintenance/sudo.py` with sudo for the steps that require root privileges.
-  Run with `--help` to see the options, e.g. `--deep` for deep cleaning.
-  `kernel_remover.py` removes old kernel versions, `fix_boot_issues.sh` repairs packages and the boot configuration,
-  and `kubuntu_release_upgrade.sh` upgrades to a new Kubuntu release with proper logging.
 - `neovim`: Neovim configs
 - `obs-studio`: OBS Studio configs
 - `opentabletdriver`: Graphics tablet driver configs
-- `pgp`: PGP configs and utilities, e.g. converting ASCII-armored keys to the binary format
 - `physics`: Scripts for installing and configuring various software for physics research
 - `proxmox`: Proxmox hypervisor configs
-- `pycharm`: PyCharm configs
 - `samba`: Scripts for configuring a Samba Active Directory domain member
 - `ssh`: SSH configs. `ssh/config.d/` is symlinked to `~/.ssh/config.d/`,
   and `ssh/openssh10.conf` and `ssh/openssh10-crypto.conf` to `~/.ssh/` on systems with OpenSSH 10.0 or newer.
-- `startup`: startup scripts. ` agx_startup.py` is run as root by `agx-startup.service`,
-  and `agx-user-startup.sh` is run by `agx-user-startup.desktop` as the current user.
-- `sysinfo`: Prints the hardware and OS details needed for a performance testing report.
-  Run `./sysinfo/__main__.py` (or `python3 -m sysinfo`). Add `--json` for JSON output and a file name to save it.
-  Run with sudo to get the RAM details that are not available without root access.
-  `sysinfo/dump.py` saves the raw output of various system information tools for `testing/report.py`.
-  Run `./sysinfo/iommu.py` to list the IOMMU groups and their devices,
-  and `./sysinfo/storage.py` to print the hdparm, SMART and RAID details of the storage devices.
-- `testing`: Performance and reliability testing scripts.
-  Run `./testing/report.py` (or `uv run -m testing.report`) as a normal user to collect system information
-  and the results of the Lynis and LinPEAS security scanners to a `.7z` archive.
-  Add `--no-security` to skip the scanners and `--no-report` to skip creating the archive.
-  Run `./testing/security.py` to run only the security scanners.
-  `perftest.py` runs performance benchmarks, `disks.py` starts long SMART tests on all storage devices,
-  `stability.py` tests the CPU and RAM, and `f3.py` tests the capacity and integrity of flash memory.
 - `tests`: Unit tests for the scripts in this repository
 - `tmux`: tmux terminal multiplexer configs
 - `usbip`: USB/IP configs for passing USB devices over IP
-- `utils`: Shared Python utilities for the scripts, e.g. `utils/run.py` for running commands and `utils/download.py`
 - `virtualbox`: VirtualBox maintenance scripts
 - `vscodium`: VSCodium configs for e.g. SSH remoting
-- `wacom`: Custom script for configuring Wacom tablets.
-   Requires X11 and doesn't work on Wayland.
-   Use Kubuntu's settings GUI or the configs in `opentabletdriver/` instead.
 - `wireguard`: WireGuard configs, e.g. autostart script
 - `xournalpp`: Xournal++ configs. Symlinked to Xournal++'s config directory.
 - `zsh`: zsh configs, e.g. `zsh/.zshrc`, which is symlinked to `~/.zshrc`,

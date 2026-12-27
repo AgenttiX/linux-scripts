@@ -28,7 +28,8 @@ The scripts are grouped in folders based on the software or topic they are relat
 ## General instructions
 - Prefer solutions that are highly secure.
 - For scripts that can be feasibly tested, create unit tests in `./tests`.
-  Its sub-directories mirror the structure of the repository, e.g. the tests for `git/pull.py` are in `tests/git/test_pull.py`.
+  Its sub-directories mirror the structure of the repository without `agx_scripts/`,
+  e.g. the tests for `agx_scripts/git/pull.py` are in `tests/git/test_pull.py`.
   Create one test file per script. Split it further by test class if it becomes large.
   Each sub-directory needs an `__init__.py`. Shared test utilities are in `tests/helpers.py`.
 - When asked to create a zsh command or function, place it in an appropriate file in `zsh/custom/`.
@@ -50,7 +51,7 @@ The scripts are grouped in folders based on the software or topic they are relat
   If there is a widely used Python package with the required functionality,
   ask the user whether to add it to the dependencies in `pyproject.toml`.
 - Avoid code duplication. When implementing new functionality, check whether relevant code already exists in this repository.
-  If yes, generalize the existing code as needed. You may move it in the most suitable location (e.g. `utils/`).
+  If yes, generalize the existing code as needed. You may move it in the most suitable location (e.g. `agx_scripts/utils/`).
 
 ## Docstring conventions
 - Use the Sphinx docstring format.
@@ -59,7 +60,11 @@ The scripts are grouped in folders based on the software or topic they are relat
 ## Repository structure
 See `README.md` for the repository structure.
 Here is some additional information on the directories:
-- `startup/`: If you need to run programs or scripts at computer startup, include them in these scripts.
+- `agx_scripts/`: The Python package, which contains all directories that have Python scripts.
+  Import the modules with their full names, e.g. `from agx_scripts.utils.run import run`.
+  It can be built as the wheel `agx-scripts` with `uv build`. The build does not read `.gitignore`,
+  so when ignoring local files in `agx_scripts/`, add them to `source-exclude` in `pyproject.toml` as well.
+- `agx_scripts/startup/`: If you need to run programs or scripts at computer startup, include them in these scripts.
 
 ## Related repositories
 If the repositories below are not available locally when you need them,

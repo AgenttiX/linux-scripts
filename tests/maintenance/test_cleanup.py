@@ -1,10 +1,10 @@
-"""Tests for ./maintenance/cleanup.py."""
+"""Tests for ./agx_scripts/maintenance/cleanup.py."""
 
 import pathlib
 import tempfile
 import unittest
 
-from maintenance import cleanup
+from agx_scripts.maintenance import cleanup
 
 
 class CleanupTestCase(unittest.TestCase):

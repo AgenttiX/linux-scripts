@@ -1,4 +1,4 @@
-"""Tests for ./install/install.py."""
+"""Tests for ./agx_scripts/install/install.py."""
 
 import sys
 import unittest
@@ -6,8 +6,8 @@ from unittest import mock
 
 import pytest
 
-from install import asdf, flatpak, install
-from install import utils as install_utils
+from agx_scripts.install import asdf, flatpak, install
+from agx_scripts.install import utils as install_utils
 
 
 class InstallTestCase(unittest.TestCase):

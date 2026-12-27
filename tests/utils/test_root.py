@@ -1,4 +1,4 @@
-"""Tests for ./utils/root.py."""
+"""Tests for ./agx_scripts/utils/root.py."""
 
 import contextlib
 import io
@@ -9,7 +9,7 @@ from unittest import mock
 
 import pytest
 
-from utils import root
+from agx_scripts.utils import root
 
 
 class RootTestCase(unittest.TestCase):

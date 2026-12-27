@@ -78,4 +78,4 @@ fi
 # The script fail if a tablet is not connected, so it's the last.
 source "${REPO_DIR}/.venv/bin/activate"
 echo "Configuring Wacom tablet."
-"${REPO_DIR}/wacom/wacom.py"
+"${REPO_DIR}/agx_scripts/wacom/wacom.py"

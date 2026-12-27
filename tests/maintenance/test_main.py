@@ -1,13 +1,13 @@
-"""Tests for ./maintenance/__main__.py."""
+"""Tests for ./agx_scripts/maintenance/__main__.py."""
 
 import unittest
 from unittest import mock
 
 import pytest
 
-from git import pull
-from maintenance import __main__ as maintenance_main
-from maintenance import common, sudo
+from agx_scripts.git import pull
+from agx_scripts.maintenance import __main__ as maintenance_main
+from agx_scripts.maintenance import common, sudo
 
 
 class MainTestCase(unittest.TestCase):

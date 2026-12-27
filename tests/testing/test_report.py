@@ -1,4 +1,4 @@
-"""Tests for ./testing/report.py."""
+"""Tests for ./agx_scripts/testing/report.py."""
 
 import contextlib
 import io
@@ -9,7 +9,7 @@ from unittest import mock
 
 import pytest
 
-from testing import report
+from agx_scripts.testing import report
 
 
 class ReportTestCase(unittest.TestCase):
@@ -76,10 +76,10 @@ class ReportTestCase(unittest.TestCase):
         assert (target / "keep.txt").exists()
         readme = (self.directory / "README.txt").read_text()
         assert "2026-01-02_03-04-05" in readme
-        assert "/linux-scripts/blob/abc123/testing/report.py" in readme
+        assert "/linux-scripts/blob/abc123/agx_scripts/testing/report.py" in readme
 
     def test_prepare_directory_no_git(self) -> None:
         """The readme links to the master branch if the commit is not available."""
         with mock.patch.object(report, "get_commit_hash", side_effect=FileNotFoundError):
             report.prepare_directory(self.directory, "2026-01-02_03-04-05")
-        assert "/linux-scripts/blob/master/testing/report.py" in (self.directory / "README.txt").read_text()
+        assert "/linux-scripts/blob/master/agx_scripts/testing/report.py" in (self.directory / "README.txt").read_text()

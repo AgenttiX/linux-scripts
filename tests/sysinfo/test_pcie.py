@@ -1,8 +1,8 @@
-"""Tests for ./sysinfo/pcie.py."""
+"""Tests for ./agx_scripts/sysinfo/pcie.py."""
 
 import unittest
 
-from sysinfo import pcie
+from agx_scripts.sysinfo import pcie
 
 
 class TestPCIe(unittest.TestCase):

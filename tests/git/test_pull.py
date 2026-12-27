@@ -1,4 +1,4 @@
-"""Tests for ./git/pull.py.
+"""Tests for ./agx_scripts/git/pull.py.
 
 The tests use local repositories, so that no network connection is needed.
 """
@@ -13,7 +13,7 @@ import unittest
 
 from tests.helpers import REPO_PATH, load_module
 
-git_pull: types.ModuleType = load_module("git_pull", REPO_PATH / "git" / "pull.py")
+git_pull: types.ModuleType = load_module("git_pull", REPO_PATH / "agx_scripts" / "git" / "pull.py")
 
 
 def git(*args: str, cwd: pathlib.Path) -> None:

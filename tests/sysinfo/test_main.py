@@ -1,4 +1,4 @@
-"""Tests for ./sysinfo/__main__.py."""
+"""Tests for ./agx_scripts/sysinfo/__main__.py."""
 
 import dataclasses
 import json
@@ -7,8 +7,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from sysinfo import __main__ as sysinfo_main
-from sysinfo import output
+from agx_scripts.sysinfo import __main__ as sysinfo_main
+from agx_scripts.sysinfo import output
 
 
 class TestCollect(unittest.TestCase):

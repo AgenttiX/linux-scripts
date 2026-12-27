@@ -1,4 +1,4 @@
-"""Tests for ./git/configure.py.
+"""Tests for ./agx_scripts/git/configure.py.
 
 The tests use temporary directories instead of the real ``~/.config/git`` and ``./git``.
 """
@@ -15,7 +15,7 @@ import pytest
 
 from tests.helpers import REPO_PATH, load_module
 
-git_configure: types.ModuleType = load_module("git_configure", REPO_PATH / "git" / "configure.py")
+git_configure: types.ModuleType = load_module("git_configure", REPO_PATH / "agx_scripts" / "git" / "configure.py")
 
 
 def can_create_file_symlinks(tmp: pathlib.Path) -> bool:

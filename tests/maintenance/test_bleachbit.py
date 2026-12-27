@@ -1,9 +1,9 @@
-"""Tests for ./maintenance/bleachbit.py."""
+"""Tests for ./agx_scripts/maintenance/bleachbit.py."""
 
 import unittest
 from unittest import mock
 
-from maintenance import bleachbit
+from agx_scripts.maintenance import bleachbit
 
 
 class BleachbitTestCase(unittest.TestCase):

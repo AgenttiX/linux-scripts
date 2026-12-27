@@ -1,4 +1,4 @@
-"""Tests for ./sysinfo/dump.py."""
+"""Tests for ./agx_scripts/sysinfo/dump.py."""
 
 import collections
 import contextlib
@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-from sysinfo import dump
+from agx_scripts.sysinfo import dump
 
 PYTHON: str = sys.executable
 

@@ -1,4 +1,4 @@
-"""Tests for ./install/__main__.py."""
+"""Tests for ./agx_scripts/install/__main__.py."""
 
 import subprocess
 import sys
@@ -11,9 +11,9 @@ class InstallMainTestCase(unittest.TestCase):
     """Tests for running the install package as a program."""
 
     def test_arguments_are_passed(self) -> None:
-        """Check that both "python -m install" and the directory pass their arguments on."""
+        """Check that both "python -m agx_scripts.install" and the directory pass their arguments on."""
         # This combination fails in argument parsing, so nothing gets installed.
-        for command in (["-m", "install"], [str(REPO_PATH / "install")]):
+        for command in (["-m", "agx_scripts.install"], [str(REPO_PATH / "agx_scripts" / "install")]):
             with self.subTest(command=command):
                 result = subprocess.run(
                     [sys.executable, *command, "--skip-sudo", "--sources"],

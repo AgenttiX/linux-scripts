@@ -1,11 +1,11 @@
-"""Tests for ./install/install_sudo.py."""
+"""Tests for ./agx_scripts/install/install_sudo.py."""
 
 import sys
 import unittest
 from unittest import mock
 
-from install import apparmor, apt_packages, apt_sources, install_sudo, snap
-from install import utils as install_utils
+from agx_scripts.install import apparmor, apt_packages, apt_sources, install_sudo, snap
+from agx_scripts.install import utils as install_utils
 
 
 class InstallSudoTestCase(unittest.TestCase):

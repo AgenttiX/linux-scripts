@@ -1,9 +1,9 @@
-"""Tests for ./install/flatpak.py."""
+"""Tests for ./agx_scripts/install/flatpak.py."""
 
 import dataclasses
 import unittest
 
-from install import flatpak
+from agx_scripts.install import flatpak
 from tests.install.helpers import HEADLESS_VM, KDE_LAPTOP
 
 

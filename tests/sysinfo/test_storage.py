@@ -1,4 +1,4 @@
-"""Tests for ./sysinfo/storage.py."""
+"""Tests for ./agx_scripts/sysinfo/storage.py."""
 
 import contextlib
 import io
@@ -11,7 +11,7 @@ from unittest import mock
 
 import pytest
 
-from sysinfo import storage
+from agx_scripts.sysinfo import storage
 
 DISK_PATH: str = "/dev/disk/by-id/ata-Model_123"
 SMARTCTL_DATA: dict[str, dict[str, object]] = {

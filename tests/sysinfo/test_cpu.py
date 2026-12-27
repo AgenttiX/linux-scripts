@@ -1,8 +1,8 @@
-"""Tests for ./sysinfo/cpu.py."""
+"""Tests for ./agx_scripts/sysinfo/cpu.py."""
 
 import unittest
 
-from sysinfo import cpu
+from agx_scripts.sysinfo import cpu
 
 
 class TestCPU(unittest.TestCase):

@@ -1,9 +1,9 @@
-"""Tests for ./maintenance/disks.py."""
+"""Tests for ./agx_scripts/maintenance/disks.py."""
 
 import unittest
 from unittest import mock
 
-from maintenance import disks
+from agx_scripts.maintenance import disks
 
 
 class ZerofreeTestCase(unittest.TestCase):

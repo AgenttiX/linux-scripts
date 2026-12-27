@@ -1,11 +1,11 @@
-"""Tests for ./install/apt_packages.py."""
+"""Tests for ./agx_scripts/install/apt_packages.py."""
 
 import dataclasses
 import pathlib
 import unittest
 from unittest import mock
 
-from install import apt_packages
+from agx_scripts.install import apt_packages
 from tests.install.helpers import HEADLESS_VM, KDE_LAPTOP
 
 

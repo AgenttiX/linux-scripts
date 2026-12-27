@@ -1,8 +1,8 @@
-"""Tests for ./utils/size.py."""
+"""Tests for ./agx_scripts/utils/size.py."""
 
 import unittest
 
-from utils import size
+from agx_scripts.utils import size
 
 
 class SizeTestCase(unittest.TestCase):

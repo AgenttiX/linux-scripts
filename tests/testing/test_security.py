@@ -1,4 +1,4 @@
-"""Tests for ./testing/security.py."""
+"""Tests for ./agx_scripts/testing/security.py."""
 
 import contextlib
 import io
@@ -8,7 +8,7 @@ import unittest
 from unittest import mock
 import urllib.error
 
-from testing import security
+from agx_scripts.testing import security
 
 
 class SecurityTestCase(unittest.TestCase):

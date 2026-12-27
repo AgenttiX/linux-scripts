@@ -1,11 +1,11 @@
-"""Tests for ./install/dpkg.py."""
+"""Tests for ./agx_scripts/install/dpkg.py."""
 
 import dataclasses
 import textwrap
 import unittest
 from unittest import mock
 
-from install import dpkg
+from agx_scripts.install import dpkg
 from tests.install.helpers import HEADLESS_VM
 
 

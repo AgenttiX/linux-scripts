@@ -1,4 +1,4 @@
-"""Tests for ./install/apt_sources.py."""
+"""Tests for ./agx_scripts/install/apt_sources.py."""
 
 import dataclasses
 import pathlib
@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from install import apt_sources
+from agx_scripts.install import apt_sources
 from tests.install.helpers import HEADLESS_VM, KDE_LAPTOP
 
 

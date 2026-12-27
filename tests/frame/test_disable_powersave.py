@@ -1,4 +1,4 @@
-"""Tests for ./frame/disable_powersave.py."""
+"""Tests for ./agx_scripts/frame/disable_powersave.py."""
 
 import pathlib
 import tempfile
@@ -7,7 +7,7 @@ import unittest
 
 from tests.helpers import REPO_PATH, load_module
 
-SCRIPT = REPO_PATH / "frame" / "disable_powersave.py"
+SCRIPT = REPO_PATH / "agx_scripts" / "frame" / "disable_powersave.py"
 disable_powersave: types.ModuleType = load_module("disable_powersave", SCRIPT)
 
 

@@ -1,8 +1,8 @@
-"""Tests for ./sysinfo/common.py."""
+"""Tests for ./agx_scripts/sysinfo/common.py."""
 
 import unittest
 
-from sysinfo import common
+from agx_scripts.sysinfo import common
 
 
 class TestCommon(unittest.TestCase):

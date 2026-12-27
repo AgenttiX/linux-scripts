@@ -1,4 +1,4 @@
-"""Tests for ./frame/utils.py."""
+"""Tests for ./agx_scripts/frame/utils.py."""
 
 import pathlib
 import tempfile
@@ -7,7 +7,7 @@ import unittest
 
 from tests.helpers import REPO_PATH, load_module
 
-frame_utils: types.ModuleType = load_module("frame_utils", REPO_PATH / "frame" / "utils.py")
+frame_utils: types.ModuleType = load_module("frame_utils", REPO_PATH / "agx_scripts" / "frame" / "utils.py")
 
 
 class FrameUtilsTestCase(unittest.TestCase):

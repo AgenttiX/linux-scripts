@@ -1,4 +1,4 @@
-"""Tests for ./pgp/pgp.py."""
+"""Tests for ./agx_scripts/pgp/pgp.py."""
 
 import base64
 import shutil
@@ -7,7 +7,7 @@ import unittest
 
 import pytest
 
-from pgp import pgp
+from agx_scripts.pgp import pgp
 
 
 def armor(data: bytes, checksum: bytes | None = None) -> bytes:

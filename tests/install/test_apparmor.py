@@ -1,4 +1,4 @@
-"""Tests for ./install/apparmor.py."""
+"""Tests for ./agx_scripts/install/apparmor.py."""
 
 import pathlib
 import tempfile
@@ -6,8 +6,8 @@ import textwrap
 import unittest
 from unittest import mock
 
-from install import apparmor
-from install import utils as install_utils
+from agx_scripts.install import apparmor
+from agx_scripts.install import utils as install_utils
 
 
 class AppArmorTestCase(unittest.TestCase):
