@@ -11,6 +11,10 @@ import pathlib
 import subprocess
 import sys
 
+# Allow running this file directly as a script.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
+from agx_scripts.git import pull
+
 
 def clone(url: str, path: pathlib.Path) -> None:
     """Clone a repository. The output of Git is shown on the terminal.
@@ -38,6 +42,25 @@ def clone_if_missing(url: str, path: pathlib.Path) -> bool:
         return False
     clone(url, path)
     return True
+
+
+def clone_or_pull(url: str, path: pathlib.Path) -> bool:
+    """Clone a repository, or pull it if it has already been cloned.
+
+    As in ``pull.py``, only fast-forward pulls are performed.
+    A failed pull, e.g. without a network connection, is not an error, as the existing clone may still be usable.
+
+    :param url: URL or path of the repository to clone. An existing repository is pulled from its own remote.
+    :param path: directory of the repository
+    :return: whether the repository is up to date, i.e. False if the pull failed
+    :raises CalledProcessError: if the cloning fails, e.g. if the path has other files
+    :raises OSError: if Git is not available for the cloning
+    """
+    if clone_if_missing(url, path):
+        return True
+    result = pull.pull(path)
+    pull.print_result(result, color=False)
+    return result.returncode == 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:

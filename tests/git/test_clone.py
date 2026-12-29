@@ -13,6 +13,7 @@ import unittest
 import pytest
 
 from agx_scripts.git import clone
+from agx_scripts.git.commit import get_commit_hash
 
 
 class CloneTestCase(unittest.TestCase):
@@ -47,6 +48,22 @@ class CloneTestCase(unittest.TestCase):
         """A URL that looks like an option is not interpreted as one."""
         with pytest.raises(subprocess.CalledProcessError):
             clone.clone("--bare", self.upstream)
+
+    def test_clone_or_pull(self) -> None:
+        """The repository is cloned first and then pulled, and a failed pull keeps the clone."""
+        git = ["git", "-C", str(self.upstream), "-c", "user.name=Test", "-c", "user.email=test@example.com"]
+        commit = [*git, "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-m"]
+        subprocess.run([*commit, "First"], check=True, capture_output=True)
+        with contextlib.redirect_stdout(io.StringIO()) as stdout:
+            assert clone.clone_or_pull(str(self.upstream), self.path)
+            assert not stdout.getvalue()
+            subprocess.run([*commit, "Second"], check=True, capture_output=True)
+            assert clone.clone_or_pull(str(self.upstream), self.path)
+            assert get_commit_hash(self.path) == get_commit_hash(self.upstream)
+            self.upstream.rename(self.tmp / "moved")
+            assert not clone.clone_or_pull(str(self.upstream), self.path)
+            assert "failed" in stdout.getvalue()
+        assert (self.path / ".git").is_dir()
 
     def test_main(self) -> None:
         """The exit code tells whether the repository is available."""
