@@ -13,6 +13,11 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
   - `crypto`: Cryptocurrency mining
   - `drivers`: Scripts for installing and configuring drivers.
     `modem.py` configures the integrated WWAN modem of ThinkPad laptops.
+  - `floppy`: Scripts for floppy disks.
+    `backup.py` creates images of floppies with ddrescue, extracts their files and lists them in `~/floppy-backup/`.
+    It formats each floppy automatically, if all of its sectors were read, and otherwise asks first.
+    `format.py` formats a floppy, tests it for bad blocks and creates a FAT file system on it.
+    Run them as a normal user with the path of the drive, e.g. `./agx_scripts/floppy/backup.py /dev/sdb`.
   - `frame`: Scripts for the Steam Frame VR headset.
     `set_regdomain.py` sets the Wi-Fi regulatory domain for the Steam Frame wireless adapter both for this boot and persistently,
     as otherwise its 6 GHz channels are disabled, and it may not find the hidden network of the headset.
