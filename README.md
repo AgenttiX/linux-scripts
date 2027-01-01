@@ -13,19 +13,17 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
   - `crypto`: Cryptocurrency mining
   - `drivers`: Scripts for installing and configuring drivers.
     `modem.py` configures the integrated WWAN modem of ThinkPad laptops.
+    `gpu-passthrough {setup,start,stop}` configures the host for passing a GPU through to a virtual machine.
   - `floppy`: Scripts for floppy disks.
     `backup.py` creates images of floppies with ddrescue, extracts their files and lists them in `~/floppy-backup/`.
     It formats each floppy automatically, if all of its sectors were read, and otherwise asks first.
     `format.py` formats a floppy, tests it for bad blocks and creates a FAT file system on it.
     Run them as a normal user with the path of the drive, e.g. `./agx_scripts/floppy/backup.py /dev/sdb`.
   - `frame`: Scripts for the Steam Frame VR headset.
-    `set_regdomain.py` sets the Wi-Fi regulatory domain for the Steam Frame wireless adapter both for this boot and persistently,
-    as otherwise its 6 GHz channels are disabled, and it may not find the hidden network of the headset.
-    Run with `--status` to only print the regulatory domains and the channel availability of the Wi-Fi adapters.
-    `disable_powersave.py` disables Wi-Fi power saving for the adapter both for this boot and persistently,
-    as Ubuntu enables it by default, and it can cause packet loss and stutter in the video stream.
-    Run with `--status` to only print the power saving state.
-    `python3 -m agx_scripts.frame` runs both.
+    `python3 -m agx_scripts.frame` sets the Wi-Fi regulatory domain, as otherwise the 6 GHz channels of
+    the Steam Frame wireless adapter are disabled, and it may not find the hidden network of the headset.
+    It also disables Wi-Fi power saving for the adapter, as it can cause packet loss and stutter in the video stream.
+    Run with `--status` to only print the current state.
   - `git`: Git configs and scripts, e.g. `pull.py` for pulling all repositories in `~/Git`
   - `images`: Scripts for converting images
   - `install`: Software installation for Ubuntu-based systems. Includes also Flatpak, Snap and asdf.
@@ -77,6 +75,10 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
   - `wacom`: Custom script for configuring Wacom tablets.
      Requires X11 and doesn't work on Wayland.
      Use Kubuntu's settings GUI or the configs in `opentabletdriver/` instead.
+  - `wifi`: Scripts for configuring Wi-Fi, both for this boot and persistently.
+    `set_regdomain.py` sets the regulatory domain, as some adapters have most of their 5 and 6 GHz channels restricted without it.
+    `disable_powersave.py` disables power saving for the given interfaces, as Ubuntu enables it by default.
+    Run with `--status` to only print the regulatory domains and the channel availability, or the power saving state.
 - `backup`: Backup scripts
 - `games`: Scripts for installing and configuring games and emulators
 - `i3`: i3 window manager configs

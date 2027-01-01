@@ -2,7 +2,8 @@
 """Install the udev rules for GPU passthrough.
 
 This script should be run as root.
-The PCIe addresses in ``40-passthrough.rules`` have to be changed to correspond to your devices.
+The PCIe addresses in ``40-passthrough.rules`` have to be changed to correspond to your devices,
+along with those in ``utils.py``.
 """
 
 import pathlib

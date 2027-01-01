@@ -1,17 +1,13 @@
-"""Tests for ./agx_scripts/drivers/gpu-passthrough/setup.py."""
+"""Tests for ./agx_scripts/drivers/gpu_passthrough/setup.py."""
 
 import os
-import types
 import unittest
 from unittest import mock
 
 import pytest
 
 from agx_scripts.drivers import udev
-from tests.helpers import REPO_PATH, load_module
-
-SCRIPT = REPO_PATH / "agx_scripts" / "drivers" / "gpu-passthrough" / "setup.py"
-gpu_passthrough_setup: types.ModuleType = load_module("gpu_passthrough_setup", SCRIPT)
+from agx_scripts.drivers.gpu_passthrough import setup, utils
 
 
 class GpuPassthroughSetupTestCase(unittest.TestCase):
@@ -25,14 +21,20 @@ class GpuPassthroughSetupTestCase(unittest.TestCase):
 
     def test_main(self) -> None:
         """Check that the existing rule file is installed."""
-        gpu_passthrough_setup.main()
-        self.install_rules.assert_called_once_with([SCRIPT.parent / "40-passthrough.rules"])
-        assert gpu_passthrough_setup.RULES_PATH.is_file()
+        setup.main()
+        self.install_rules.assert_called_once_with([setup.RULES_PATH])
         self.print_status.assert_called_once_with()
 
     def test_not_root(self) -> None:
         """Check that nothing is installed without root privileges."""
         self.geteuid.return_value = 1000
         with pytest.raises(SystemExit):
-            gpu_passthrough_setup.main()
+            setup.main()
         self.install_rules.assert_not_called()
+
+    def test_rules_match_devices(self) -> None:
+        """Check that the udev rules are for the same devices as the other scripts."""
+        rules = [line for line in setup.RULES_PATH.read_text().splitlines() if line.startswith("ACTION")]
+        assert len(rules) == len(utils.PCI_DEVICES)
+        for address, rule in zip(utils.PCI_DEVICES, rules, strict=True):
+            assert rule.count(address) == 2

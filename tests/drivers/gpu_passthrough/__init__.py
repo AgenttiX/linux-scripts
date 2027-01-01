@@ -1,1 +1,1 @@
-"""Unit tests for ``drivers/gpu-passthrough/``."""
+"""Unit tests for ``drivers/gpu_passthrough/``."""

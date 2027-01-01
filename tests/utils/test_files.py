@@ -49,6 +49,15 @@ class FilesTestCase(unittest.TestCase):
             assert path.stat().st_mode & 0o777 == 0o600
             assert list(path.parent.iterdir()) == [path]
 
+    def test_write_if_changed(self) -> None:
+        """Check that an up-to-date file is not rewritten."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir) / "file"
+            assert files.write_if_changed(path, "test")
+            assert not files.write_if_changed(path, "test")
+            assert files.write_if_changed(path, "new")
+            assert path.read_text() == "new"
+
     def test_write_file(self) -> None:
         """Check that files are written atomically with the given mode and without leftovers."""
         with tempfile.TemporaryDirectory() as temp_dir:

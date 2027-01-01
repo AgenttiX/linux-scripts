@@ -83,6 +83,17 @@ Shut down the VM.
   - Enable huge pages in the VM settings
   - Use the scripts from this repo to reserve the memory or use your own configs
 
+### Scripts
+Change the PCIe addresses, CPU cores and the amount of memory in `utils.py`
+and the PCIe addresses in `40-passthrough.rules` to correspond to your computer.
+Then run these in the repository directory. They ask for the sudo password if needed.
+- `uv run gpu-passthrough setup` installs the udev rules that remove the PCIe devices from the host at boot.
+- `uv run gpu-passthrough start` prepares the host before starting the VM:
+  reserves the huge pages, sets the CPU governor, detaches the PCIe devices and isolates the pinned CPU cores.
+- `uv run gpu-passthrough stop` reverts these after the VM has been stopped.
+
+`./agx_scripts/drivers/gpu_passthrough/__main__.py` works as well, and does not require uv.
+
 ### Issues
 Nvidia dmesg spam
 - This can cause lag spikes! (Based on my personal experience.)

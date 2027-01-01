@@ -8,6 +8,7 @@ import os
 import pathlib
 import tempfile
 
+from agx_scripts.utils.misc import print_info
 from agx_scripts.utils.run import run_interactive
 
 
@@ -65,6 +66,22 @@ def write_atomically(path: pathlib.Path, content: str) -> None:
     except BaseException:
         os.unlink(tmp_name)
         raise
+
+
+def write_if_changed(path: pathlib.Path, content: str, mode: int = 0o644) -> bool:
+    """Write a text file atomically, unless it already has the given content, and tell the user about it.
+
+    :param path: path of the file
+    :param content: content of the file
+    :param mode: file permissions
+    :return: whether the file was written
+    """
+    if path.is_file() and path.read_text() == content:
+        print_info(f"{path} is already up to date.")
+        return False
+    print_info(f"Writing {path}")
+    write_file(path, content, mode=mode)
+    return True
 
 
 def write_file(path: pathlib.Path, content: str | bytes, mode: int = 0o644) -> None:

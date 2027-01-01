@@ -1,4 +1,4 @@
-"""Tests for ./agx_scripts/drivers/dualshock/setup_dualshock.py."""
+"""Tests for ./agx_scripts/drivers/dualshock/setup.py."""
 
 import os
 import pathlib
@@ -7,7 +7,7 @@ import unittest
 from unittest import mock
 
 from agx_scripts.drivers import udev
-from agx_scripts.drivers.dualshock import setup_dualshock
+from agx_scripts.drivers.dualshock import setup
 from agx_scripts.install import apt
 
 
@@ -24,7 +24,7 @@ class SetupDualshockTestCase(unittest.TestCase):
         path.write_text("[General]\n#IdleTimeout=30\n#ClassicBondedOnly=true\n")
         path.chmod(0o640)
         for _ in range(2):
-            setup_dualshock.enable_pairing_without_pin(path)
+            setup.enable_pairing_without_pin(path)
             assert path.read_text() == "[General]\n#IdleTimeout=30\nClassicBondedOnly=false\n"
             assert path.stat().st_mode & 0o777 == 0o640
 
@@ -36,13 +36,13 @@ class SetupDualshockTestCase(unittest.TestCase):
                 mock.patch.object(os, "geteuid", return_value=0),
                 mock.patch.object(apt, "install"),
                 mock.patch.object(udev, "install_rules") as install_rules,
-                mock.patch.object(setup_dualshock, "enable_pairing_without_pin") as enable,
-                mock.patch.object(setup_dualshock, "run"),
+                mock.patch.object(setup, "enable_pairing_without_pin") as enable,
+                mock.patch.object(setup, "run"),
                 mock.patch("builtins.print") as print_mock,
             ):
-                setup_dualshock.main(argv)
+                setup.main(argv)
                 assert enable.called == expected
                 assert [path.name for path in install_rules.call_args.args[0]] == [
                     "99-ds3-controllers.rules", "99-ds4-controllers.rules"]
-                assert (mock.call(setup_dualshock.UNBONDED_WARNING) in print_mock.call_args_list) == expected
-                assert (mock.call(setup_dualshock.PS3_NOTE) in print_mock.call_args_list) != expected
+                assert (mock.call(setup.UNBONDED_WARNING) in print_mock.call_args_list) == expected
+                assert (mock.call(setup.PS3_NOTE) in print_mock.call_args_list) != expected

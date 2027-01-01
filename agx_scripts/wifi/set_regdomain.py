@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Set the Wi-Fi regulatory domain for the Steam Frame wireless adapter, both for this boot and persistently.
+"""Set the Wi-Fi regulatory domain, both for this boot and persistently.
 
-The driver of the adapter (rtw89) does not set a country by itself,
-so the kernel uses the restrictive world regulatory domain "00" for it.
-Then all its 6 GHz channels are disabled, and most 5 GHz channels are passive-scan only.
-As the network of the headset is hidden, the adapter has to actively probe for it,
-and therefore it cannot connect if the headset happens to pick one of those channels.
+The drivers of some adapters (e.g. rtw89) do not set a country by themselves,
+so the kernel uses the restrictive world regulatory domain "00" for them.
+Then all their 6 GHz channels are disabled, and most 5 GHz channels are passive-scan only.
+Therefore, the adapters cannot connect to hidden networks on those channels, as this requires active probing.
 
 The country is detected from the other Wi-Fi adapters that set it by themselves (e.g. Intel),
 or it can be given with ``--country``.
@@ -27,10 +26,11 @@ import time
 
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
-from agx_scripts.frame.utils import WirelessInterface, list_wireless_interfaces
+from agx_scripts.utils.files import write_if_changed
 from agx_scripts.utils.misc import print_info
 from agx_scripts.utils.root import rerun_as_root
 from agx_scripts.utils.run import run
+from agx_scripts.wifi.interfaces import WirelessInterface, list_wireless_interfaces
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -129,7 +129,7 @@ def modprobe_conf_content(country: str) -> str:
     """
     return (
         "# Set the Wi-Fi regulatory domain at boot.\n"
-        "# Created by linux-scripts/agx_scripts/frame/set_regdomain.py\n"
+        "# Created by linux-scripts/agx_scripts/wifi/set_regdomain.py\n"
         f"options cfg80211 ieee80211_regdom={country}\n"
     )
 
@@ -191,10 +191,9 @@ def print_status(interfaces: Sequence[WirelessInterface], conf_path: pathlib.Pat
 
     reg = get_reg_domains()
     for iface in interfaces:
-        label = " (Steam Frame wireless adapter)" if iface.is_steam_frame_adapter else ""
         regdomain = reg.self_managed.get(iface.phy, f"{reg.global_country} (global)")
         print_info(
-            f"\n{iface.name}{label}: {iface.phy}, driver {iface.driver}, "
+            f"\n{iface.name}: {iface.phy}, driver {iface.driver}, "
             f"USB ID {iface.usb_id or '-'}, regulatory domain {regdomain}"
         )
         phy_info = "\n".join(run(["iw", "phy", iface.phy, "info"], get_output=True, print_output=False)[1])
@@ -202,11 +201,8 @@ def print_status(interfaces: Sequence[WirelessInterface], conf_path: pathlib.Pat
             print_info(
                 f"  {band}: {counts.usable} usable, {counts.passive} passive-scan only, {counts.disabled} disabled"
             )
-        if iface.is_steam_frame_adapter and shutil.which("nmcli"):
+        if shutil.which("nmcli"):
             run(["nmcli", "-f", "GENERAL.STATE,GENERAL.CONNECTION", "device", "show", iface.name], check=False)
-
-    if not any(iface.is_steam_frame_adapter for iface in interfaces):
-        print_info("\nThe Steam Frame wireless adapter was not found. Is it plugged in?")
 
 
 def set_runtime(country: str, timeout: float = 5) -> bool:
@@ -260,16 +256,35 @@ def write_persistent(country: str, path: pathlib.Path = MODPROBE_CONF) -> bool:
     :param path: path to the config file
     :return: whether the file was changed
     """
-    content = modprobe_conf_content(country)
-    if path.is_file() and path.read_text() == content:
-        print_info(f"{path} is already up to date.")
-        return False
-    print_info(f"Writing {path}")
-    tmp_path = path.with_name(f".{path.name}.tmp")
-    tmp_path.write_text(content)
-    tmp_path.chmod(0o644)
-    tmp_path.replace(path)
-    return True
+    return write_if_changed(path, modprobe_conf_content(country))
+
+
+def select_country(country: str | None = None) -> str:
+    """Validate the given country code, or detect the country if it's not given.
+
+    :param country: ISO 3166-1 alpha-2 country code
+    :return: normalized country code
+    :raises SystemExit: if the country could not be detected
+    """
+    if country:
+        return validate_country(country)
+    detected = detect_country(get_reg_domains())
+    if detected is None:
+        print_info("Could not detect the country. Please give it with --country, e.g. --country FI.")
+        sys.exit(1)
+    detected = validate_country(detected)
+    print_info(f"Detected country: {detected}")
+    return detected
+
+
+def set_regdomain(country: str) -> None:
+    """Set the regulatory domain both for this boot and persistently. Must be run as root.
+
+    :param country: normalized ISO 3166-1 alpha-2 country code
+    """
+    set_runtime(country)
+    if write_persistent(country):
+        update_initramfs_if_needed()
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -283,24 +298,11 @@ def main(argv: Sequence[str] | None = None) -> None:
         print_status(interfaces)
         return
 
-    if args.country:
-        country = validate_country(args.country)
-    else:
-        detected = detect_country(get_reg_domains())
-        if detected is None:
-            print_info("Could not detect the country. Please give it with --country, e.g. --country FI.")
-            sys.exit(1)
-        country = validate_country(detected)
-        print_info(f"Detected country: {country}")
-
+    country = select_country(args.country)
     rerun_as_root(__file__, ["--country", country])
-    set_runtime(country)
-    if write_persistent(country):
-        update_initramfs_if_needed()
+    set_regdomain(country)
     print()
     print_status(interfaces)
-    print_info("\nIf the adapter is still not connected, reconnect the headset or run:")
-    print_info("nmcli connection up 'Steam Frame Wireless Adapter'")
 
 
 if __name__ == "__main__":

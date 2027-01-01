@@ -1,64 +1,21 @@
-"""Shared code for the Steam Frame scripts."""
+"""Utilities for the Steam Frame wireless adapter."""
 
-from __future__ import annotations
-
-import dataclasses
-import logging
+from collections.abc import Iterable
 import pathlib
 
-logger: logging.Logger = logging.getLogger(__name__)
+from agx_scripts.wifi.interfaces import WirelessInterface
 
-SYSFS_NET: pathlib.Path = pathlib.Path("/sys/class/net")
+#: Name of the NetworkManager connection to the headset
+CONNECTION_NAME = "Steam Frame Wireless Adapter"
+#: This name has to sort after default-wifi-powersave-on.conf, as the later files take precedence.
+POWERSAVE_CONF: pathlib.Path = pathlib.Path("/etc/NetworkManager/conf.d/steam-frame-wifi-powersave.conf")
 VALVE_USB_VENDOR = "28de"
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
-class WirelessInterface:
-    """A wireless network interface."""
-
-    name: str
-    phy: str
-    driver: str | None
-    usb_id: str | None
-
-    @property
-    def is_steam_frame_adapter(self) -> bool:
-        """Whether this is a Valve USB adapter, i.e. the Steam Frame wireless adapter."""
-        return self.usb_id is not None and self.usb_id.startswith(f"{VALVE_USB_VENDOR}:")
-
-
-def find_frame_adapters(interfaces: list[WirelessInterface]) -> list[WirelessInterface]:
-    """Find the Steam Frame wireless adapters.
+def find_frame_adapters(interfaces: Iterable[WirelessInterface]) -> list[WirelessInterface]:
+    """Find the Steam Frame wireless adapters, i.e. the USB Wi-Fi adapters by Valve.
 
     :param interfaces: wireless interfaces
     :return: Steam Frame adapters
     """
-    return [iface for iface in interfaces if iface.is_steam_frame_adapter]
-
-
-def list_wireless_interfaces(sysfs_net: pathlib.Path = SYSFS_NET) -> list[WirelessInterface]:
-    """List the wireless network interfaces.
-
-    :param sysfs_net: path to ``/sys/class/net``
-    :return: wireless interfaces sorted by name
-    """
-    interfaces: list[WirelessInterface] = []
-    for phy_name_path in sorted(sysfs_net.glob("*/phy80211/name")):
-        iface = phy_name_path.parent.parent
-        device = iface / "device"
-        driver_path = device / "driver"
-        driver = driver_path.resolve().name if driver_path.exists() else None
-        # For USB devices, the device symlink points to the USB interface,
-        # and the vendor and product IDs are in the parent USB device.
-        vendor_path = device / ".." / "idVendor"
-        product_path = device / ".." / "idProduct"
-        usb_id = None
-        if vendor_path.is_file() and product_path.is_file():
-            usb_id = f"{vendor_path.read_text().strip()}:{product_path.read_text().strip()}"
-        interfaces.append(WirelessInterface(
-            name=iface.name,
-            phy=phy_name_path.read_text().strip(),
-            driver=driver,
-            usb_id=usb_id,
-        ))
-    return interfaces
+    return [iface for iface in interfaces if iface.usb_id and iface.usb_id.startswith(f"{VALVE_USB_VENDOR}:")]

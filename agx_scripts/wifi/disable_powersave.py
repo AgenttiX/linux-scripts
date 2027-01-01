@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Disable Wi-Fi power saving for the Steam Frame wireless adapter, both for this boot and persistently.
+"""Disable Wi-Fi power saving for the given wireless interfaces, both for this boot and persistently.
 
 Ubuntu enables Wi-Fi power saving for all NetworkManager connections by default
 (``/etc/NetworkManager/conf.d/default-wifi-powersave-on.conf``).
-With power saving, the adapter may sleep between the beacons of the headset,
-which causes packet loss and stutter in the video stream.
+With power saving, the adapter may sleep between the beacons of the access point,
+which can cause packet loss and latency.
 
-The script writes a NetworkManager config that disables power saving only for the Steam Frame adapters,
-and disables power saving for the current connection with ``iw``, so that the stream is not interrupted.
+The script writes a NetworkManager config that disables power saving only for the given interfaces,
+and disables power saving for the current connection with ``iw``, so that the connection is not interrupted.
+The config is replaced on each run, so give all the interfaces at once.
 The script re-runs itself with sudo when the changes require root privileges.
 """
 
@@ -22,20 +23,37 @@ import sys
 
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
-from agx_scripts.frame.utils import WirelessInterface, find_frame_adapters, list_wireless_interfaces
+from agx_scripts.utils.files import write_if_changed
 from agx_scripts.utils.misc import print_info
 from agx_scripts.utils.root import rerun_as_root
 from agx_scripts.utils.run import run
+from agx_scripts.wifi.interfaces import WirelessInterface, list_wireless_interfaces
 
 logger: logging.Logger = logging.getLogger(__name__)
 
 # NetworkManager reads the files in alphabetical order, and the later files take precedence.
-# This name has to sort after default-wifi-powersave-on.conf.
-NM_CONF: pathlib.Path = pathlib.Path("/etc/NetworkManager/conf.d/steam-frame-wifi-powersave.conf")
+# This name and those given by other scripts have to sort after default-wifi-powersave-on.conf.
+NM_CONF: pathlib.Path = pathlib.Path("/etc/NetworkManager/conf.d/wifi-powersave-off.conf")
 # 2 = disable, 3 = enable
 NM_POWERSAVE_DISABLE = 2
 NM_POWERSAVE_ENABLE = 3
 NM_POWERSAVE_NAMES: dict[str, int] = {"default": 0, "ignore": 1, "disable": 2, "enable": 3}
+
+
+def disable_powersave(interfaces: Sequence[WirelessInterface], conf_path: pathlib.Path = NM_CONF) -> None:
+    """Disable power saving both for the current connections and persistently. Must be run as root.
+
+    :param interfaces: wireless interfaces
+    :param conf_path: path to the NetworkManager config
+    """
+    # NetworkManager uses the config when it activates a connection.
+    if write_nm_conf([iface.name for iface in interfaces], conf_path) and shutil.which("nmcli"):
+        run(["nmcli", "general", "reload", "conf"])
+    # Disable power saving for the current connection without reconnecting.
+    for iface in interfaces:
+        if get_power_save(iface.name):
+            print_info(f"Disabling power saving for {iface.name} for the current connection.")
+            run(["iw", "dev", iface.name, "set", "power_save", "off"])
 
 
 def get_connection(iface: str) -> str | None:
@@ -82,18 +100,18 @@ def get_power_save(iface: str) -> bool | None:
     return parse_iw_power_save("\n".join(lines))
 
 
-def nm_conf_content(iface_names: Sequence[str]) -> str:
+def nm_conf_content(iface_names: Sequence[str], name: str = NM_CONF.stem) -> str:
     """Get the content of the NetworkManager config that disables power saving for the given interfaces.
 
     :param iface_names: interface names
+    :param name: name of the config, which has to be unique among the NetworkManager configs
     :return: file content
     """
     match_device = ",".join(f"interface-name:{name}" for name in sorted(iface_names))
     return (
-        "# Disable Wi-Fi power saving for the Steam Frame wireless adapter,\n"
-        "# as it causes packet loss and stutter in the video stream.\n"
-        "# Created by linux-scripts/agx_scripts/frame/disable_powersave.py\n"
-        "[connection-steam-frame-wifi-powersave]\n"
+        "# Disable Wi-Fi power saving, as it can cause packet loss and latency.\n"
+        "# Created by linux-scripts/agx_scripts/wifi/disable_powersave.py\n"
+        f"[connection-{name}]\n"
         f"match-device={match_device}\n"
         f"wifi.powersave={NM_POWERSAVE_DISABLE}\n"
     )
@@ -106,8 +124,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     :return: parsed arguments
     """
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--status", help="Only print the current status without changing anything", action="store_true")
-    return parser.parse_args(argv)
+    parser.add_argument("interfaces", nargs="*", metavar="interface", help="Interface name, e.g. wlan0")
+    parser.add_argument(
+        "--status", action="store_true",
+        help="Only print the current status without changing anything. Prints all the interfaces by default.")
+    args = parser.parse_args(argv)
+    if not args.interfaces and not args.status:
+        parser.error("Give at least one interface. Run with --status to list them.")
+    return args
 
 
 def parse_iw_power_save(output: str) -> bool | None:
@@ -136,20 +160,20 @@ def parse_nm_powersave(value: str) -> int | None:
     return NM_POWERSAVE_NAMES.get(first)
 
 
-def print_status(adapters: Sequence[WirelessInterface], conf_path: pathlib.Path = NM_CONF) -> None:
-    """Print the power saving configuration and state of the Steam Frame adapters.
+def print_status(interfaces: Sequence[WirelessInterface], conf_path: pathlib.Path = NM_CONF) -> None:
+    """Print the power saving configuration and state of the given interfaces.
 
-    :param adapters: Steam Frame adapters
+    :param interfaces: wireless interfaces
     :param conf_path: path to the NetworkManager config
     """
     if conf_path.is_file():
         print_info(f"Config in {conf_path}:\n{conf_path.read_text().rstrip()}")
     else:
         print_info(f"Config {conf_path} does not exist.")
-    for iface in adapters:
+    for iface in interfaces:
         state = get_power_save(iface.name)
         state_text = "unknown" if state is None else ("on" if state else "off")
-        print_info(f"\n{iface.name} (Steam Frame wireless adapter): power saving is {state_text}.")
+        print_info(f"\n{iface.name}: power saving is {state_text}.")
         connection = get_connection(iface.name)
         if connection is None:
             print_info("  No active connection.")
@@ -170,16 +194,7 @@ def write_nm_conf(iface_names: Sequence[str], path: pathlib.Path = NM_CONF) -> b
     :param path: path to the config file
     :return: whether the file was changed
     """
-    content = nm_conf_content(iface_names)
-    if path.is_file() and path.read_text() == content:
-        print_info(f"{path} is already up to date.")
-        return False
-    print_info(f"Writing {path}")
-    tmp_path = path.with_name(f".{path.name}.tmp")
-    tmp_path.write_text(content)
-    tmp_path.chmod(0o644)
-    tmp_path.replace(path)
-    return True
+    return write_if_changed(path, nm_conf_content(iface_names, name=path.stem))
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -188,26 +203,21 @@ def main(argv: Sequence[str] | None = None) -> None:
     :param argv: command-line arguments, defaults to ``sys.argv[1:]``
     """
     args = parse_args(argv)
-    adapters = find_frame_adapters(list_wireless_interfaces())
-    if not adapters:
-        print_info("The Steam Frame wireless adapter was not found. Is it plugged in?")
-        sys.exit(1)
+    interfaces = list_wireless_interfaces()
+    if args.interfaces:
+        missing = set(args.interfaces) - {iface.name for iface in interfaces}
+        if missing:
+            print_info(f"Wireless interfaces were not found: {', '.join(sorted(missing))}")
+            sys.exit(1)
+        interfaces = [iface for iface in interfaces if iface.name in args.interfaces]
     if args.status:
-        print_status(adapters)
+        print_status(interfaces)
         return
 
-    rerun_as_root(__file__)
-
-    # NetworkManager uses the config when it activates a connection.
-    if write_nm_conf([iface.name for iface in adapters]) and shutil.which("nmcli"):
-        run(["nmcli", "general", "reload", "conf"])
-    # Disable power saving for the current connection without reconnecting.
-    for iface in adapters:
-        if get_power_save(iface.name):
-            print_info(f"Disabling power saving for {iface.name} for the current connection.")
-            run(["iw", "dev", iface.name, "set", "power_save", "off"])
+    rerun_as_root(__file__, args.interfaces)
+    disable_powersave(interfaces)
     print()
-    print_status(adapters)
+    print_status(interfaces)
 
 
 if __name__ == "__main__":

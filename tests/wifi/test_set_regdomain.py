@@ -1,16 +1,12 @@
-"""Tests for ./agx_scripts/frame/set_regdomain.py."""
+"""Tests for ./agx_scripts/wifi/set_regdomain.py."""
 
 import pathlib
 import tempfile
-import types
 import unittest
 
 import pytest
 
-from tests.helpers import REPO_PATH, load_module
-
-SCRIPT = REPO_PATH / "agx_scripts" / "frame" / "set_regdomain.py"
-set_regdomain: types.ModuleType = load_module("set_regdomain", SCRIPT)
+from agx_scripts.wifi import set_regdomain
 
 PHY_INFO = """Wiphy phy1
 	Band 1:

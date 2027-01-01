@@ -92,6 +92,7 @@ dev = [
 ]
 
 [project.scripts]
+gpu-passthrough = "agx_scripts.drivers.gpu_passthrough.__main__:main"
 yt-dlp-playlist = "agx_scripts.media.yt_dlp_playlist:main"
 
 [project.urls]
