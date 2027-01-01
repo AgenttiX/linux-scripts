@@ -12,7 +12,7 @@ import sys
 
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent.parent))
-from agx_scripts.ssh import sshd
+from agx_scripts.ssh import configure_sshd
 from agx_scripts.utils.files import install_file
 from agx_scripts.utils.root import require_root
 from agx_scripts.utils.run import run
@@ -25,7 +25,7 @@ def main() -> None:
     """Install the banner and configure the SSH server to use it."""
     require_root()
     install_file(BANNER_SOURCE, BANNER_TARGET)
-    sshd.set_option("Banner", str(BANNER_TARGET))
+    configure_sshd.set_option("Banner", str(BANNER_TARGET))
     run(["systemctl", "restart", "ssh.service"])
     run(["systemctl", "--no-pager", "status", "ssh.service"])
 

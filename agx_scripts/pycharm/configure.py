@@ -3,8 +3,13 @@
 """Set the JVM options of the latest PyCharm version that has a config directory.
 
 The IDE has to be restarted for the changes to take effect.
+With ``--fix-ssh``, a desktop entry that gives the SSH agent to PyCharm Professional is also installed.
+
+Usage: ``python3 -m agx_scripts.pycharm [--fix-ssh]`` in the repository directory.
 """
 
+import argparse
+from collections.abc import Sequence
 import os
 import pathlib
 import re
@@ -14,8 +19,11 @@ import sys
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 from agx_scripts.utils.files import write_atomically
+from agx_scripts.utils.links import link_path
+from agx_scripts.utils.run import run_interactive, tool_exists
 
 CONFIG_DIR_PATTERN: re.Pattern[str] = re.compile(r"PyCharm(\d+)\.(\d+)")
+DESKTOP_FILE: pathlib.Path = pathlib.Path(__file__).resolve().parent / "pycharm-professional.desktop"
 MAX_HEAP_MIB = 16384
 # The indexing workers run in the same thread pool as the remote development protocol of the IDE.
 # If they all get stuck, then the remote sessions hang in "Connecting" even though the SSH connection is fine.
@@ -28,6 +36,20 @@ MAX_INDEXER_THREADS = 16
 # which crashes the IDE with "Vulkan assertion failed: image" in VKSurfaceData.c.
 # Setting the option here overrides the default of the PyCharm snap, as the user vmoptions are applied last.
 VULKAN_DISABLED_HOSTS: frozenset[str] = frozenset({"agx-z2e-kubuntu"})
+
+
+def fix_ssh() -> None:
+    """Install a desktop entry that starts PyCharm Professional with access to the SSH agent.
+
+    This was an experiment to fix the use of TPM SSH keys with PyCharm Professional.
+    It turned out not to work, since PyCharm is using its own SSH implementation.
+
+    :raises CalledProcessError: if the desktop file is not valid
+    """
+    if tool_exists("desktop-file-validate"):
+        print("Validating the desktop file.")
+        run_interactive(["desktop-file-validate", str(DESKTOP_FILE)])
+    link_path(pathlib.Path.home() / ".local" / "share" / "applications" / DESKTOP_FILE.name, DESKTOP_FILE)
 
 
 def heap_size_mib(mem_bytes: int) -> int:
@@ -100,11 +122,21 @@ def set_option(lines: list[str], prefix: str, value: str) -> list[str]:
     return updated
 
 
-def main() -> int:
-    """Update the vmoptions file.
+def main(argv: Sequence[str] | None = None) -> int:
+    """Update the vmoptions file, and optionally install the desktop entry.
 
+    :param argv: command-line arguments, or None to use sys.argv
     :return: exit code
     """
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument(
+        "--fix-ssh", action="store_true",
+        help="also install a desktop entry that starts PyCharm Professional with access to the SSH agent. "
+             "This is an experiment that did not fix the use of TPM keys, as PyCharm has its own SSH implementation.")
+    args = parser.parse_args(argv)
+    if args.fix_ssh:
+        fix_ssh()
+
     config_home = os.environ.get("XDG_CONFIG_HOME") or pathlib.Path.home() / ".config"
     config_dir = latest_config_dir(pathlib.Path(config_home) / "JetBrains")
     if config_dir is None:

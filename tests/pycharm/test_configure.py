@@ -1,4 +1,4 @@
-"""Tests for ./agx_scripts/pycharm/configure_pycharm.py."""
+"""Tests for ./agx_scripts/pycharm/configure.py."""
 
 import os
 import pathlib
@@ -8,13 +8,13 @@ import stat
 import subprocess
 import sys
 import tempfile
-import types
 import unittest
+from unittest import mock
 
-from tests.helpers import REPO_PATH, load_module
+from agx_scripts.pycharm import configure
+from tests.helpers import REPO_PATH
 
-SCRIPT = REPO_PATH / "agx_scripts" / "pycharm" / "configure_pycharm.py"
-configure_pycharm: types.ModuleType = load_module("configure_pycharm", SCRIPT)
+SCRIPT = REPO_PATH / "agx_scripts" / "pycharm" / "configure.py"
 
 
 class ConfigurePycharmFunctionsTestCase(unittest.TestCase):
@@ -34,26 +34,46 @@ class ConfigurePycharmFunctionsTestCase(unittest.TestCase):
             (188 * gib, 16384),
         ):
             with self.subTest(mem_bytes=mem_bytes):
-                assert configure_pycharm.heap_size_mib(mem_bytes) == expected
+                assert configure.heap_size_mib(mem_bytes) == expected
 
     def test_host_options(self) -> None:
         """Check that the Vulkan renderer is disabled only on the listed hosts."""
-        assert configure_pycharm.host_options("agx-z2e-kubuntu") == [("-Dsun.java2d.vulkan=", "false")]
-        assert configure_pycharm.host_options("other-host") == []
+        assert configure.host_options("agx-z2e-kubuntu") == [("-Dsun.java2d.vulkan=", "false")]
+        assert configure.host_options("other-host") == []
         # The prefix must not also match e.g. -Dsun.java2d.vulkan.foo options.
-        lines = configure_pycharm.set_option(["-Dsun.java2d.vulkan=true"], "-Dsun.java2d.vulkan=", "false")
+        lines = configure.set_option(["-Dsun.java2d.vulkan=true"], "-Dsun.java2d.vulkan=", "false")
         assert lines == ["-Dsun.java2d.vulkan=false"]
 
     def test_indexer_threads(self) -> None:
         """Check that the indexer gets half of the CPUs, at least one and capped."""
         for cpu_count, expected in ((1, 1), (3, 1), (14, 7), (32, 16), (64, 16)):
             with self.subTest(cpu_count=cpu_count):
-                assert configure_pycharm.indexer_threads(cpu_count) == expected
+                assert configure.indexer_threads(cpu_count) == expected
 
     def test_set_option(self) -> None:
         """Check that an option replaces all its previous values or is appended."""
-        assert configure_pycharm.set_option(["-Xmx1m", "-Da=1", "-Xmx2m"], "-Xmx", "4m") == ["-Xmx4m", "-Da=1"]
-        assert configure_pycharm.set_option(["-Da=1"], "-Xmx", "4m") == ["-Da=1", "-Xmx4m"]
+        assert configure.set_option(["-Xmx1m", "-Da=1", "-Xmx2m"], "-Xmx", "4m") == ["-Xmx4m", "-Da=1"]
+        assert configure.set_option(["-Da=1"], "-Xmx", "4m") == ["-Da=1", "-Xmx4m"]
+
+
+class FixSSHTestCase(unittest.TestCase):
+    """Tests for installing the desktop file."""
+
+    def test_fix_ssh(self) -> None:
+        """Check that the desktop file is linked, and that it runs the script of this repository."""
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(pathlib.Path, "home", return_value=pathlib.Path(tmp)),
+            mock.patch.object(configure, "tool_exists", return_value=False),
+            mock.patch("builtins.print"),
+        ):
+            configure.fix_ssh()
+            link = pathlib.Path(tmp) / ".local" / "share" / "applications" / "pycharm-professional.desktop"
+            assert link.is_symlink()
+            content = link.read_text()
+        match = re.search(r"linux-scripts/(\S+\.sh)", content)
+        assert match
+        assert os.access(REPO_PATH / match[1], os.X_OK)
 
 
 class ConfigurePycharmScriptTestCase(unittest.TestCase):
@@ -118,7 +138,7 @@ class ConfigurePycharmScriptTestCase(unittest.TestCase):
         assert lines[1] == "-Dide.managed.by.toolbox="
         assert lines[3] == "-Dlast.line=1"
         # The host-specific options depend on the computer running the tests.
-        host_options = configure_pycharm.host_options(socket.gethostname())
+        host_options = configure.host_options(socket.gethostname())
         assert lines[4:] == [f"{prefix}{value}" for prefix, value in host_options]
         assert re.search(r"^-Xmx\d+m$", lines[0])
         heap_mib = int(lines[0][4:-1])

@@ -14,7 +14,7 @@ REPO_DIR="$(dirname "$(dirname "${SCRIPT_DIR}")")"
 . "${SCRIPT_DIR}/agx-user-pre-startup.sh"
 
 echo "Starting SSH agent configuration script."
-SETUP_AGENT="${REPO_DIR}/ssh/setup_agent.sh"
+SETUP_AGENT="${REPO_DIR}/agx_scripts/ssh/setup_agent.sh"
 if [ -f "${SETUP_AGENT}" ]; then
   "${SETUP_AGENT}" private-scripts
 fi

@@ -49,7 +49,8 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     `yt-dlp-playlist` saves the data of a playlist as text and JSON files without downloading the videos.
   - `pgp`: PGP configs and utilities, e.g. converting ASCII-armored keys to the binary format
   - `pipewire`: PipeWire config for low latency audio
-  - `pycharm`: PyCharm configs
+  - `pycharm`: PyCharm configuration. `python3 -m agx_scripts.pycharm` sets the JVM options of the latest PyCharm version.
+    Add `--fix-ssh` to also install a desktop entry that starts PyCharm Professional with access to the SSH agent.
   - `security`: Scripts for configuring security features and erasing disks.
     `erase_and_check_hdd.py`, `erase_and_check_usb.py`, `erase_nvme_ssd.py` and `erase_sata_ssd.py`
     erase disks of the respective types. They refuse to erase disks that are in use, and ask for a confirmation.
@@ -58,7 +59,13 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     `secure_boot_dkms.py` configures the Secure Boot keys for DKMS kernel modules,
     `banner/` configures the login banner of the SSH server,
     and `unattended_upgrades/` configures automatic updates.
-  - `ssh`: Python utilities for configuring SSH. The SSH configs are in `ssh/` in the repository root.
+  - `ssh`: SSH configs and scripts.
+    `configure_ssh.py private-scripts` configures the SSH client with the configs of this directory
+    and the private configs in `../private-scripts/ssh/`.
+    `configure_sshd.py` installs and configures the SSH server with key-based login only. Run it with sudo.
+    `config.d/` is linked to `~/.ssh/config.d/`,
+    and `openssh10.conf` and `openssh10-crypto.conf` to `~/.ssh/` on systems with OpenSSH 10.0 or newer.
+    `setup_agent.sh` adds the SSH keys to the agent, and is run at startup by `agx-user-startup.sh`.
   - `startup`: startup scripts. ` agx_startup.py` is run as root by `agx-startup.service`,
     and `agx-user-startup.sh` is run by `agx-user-startup.desktop` as the current user.
   - `sysinfo`: Prints the hardware and OS details needed for a performance testing report.
@@ -101,8 +108,6 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
 - `physics`: Scripts for installing and configuring various software for physics research
 - `proxmox`: Proxmox hypervisor configs
 - `samba`: Scripts for configuring a Samba Active Directory domain member
-- `ssh`: SSH configs. `ssh/config.d/` is symlinked to `~/.ssh/config.d/`,
-  and `ssh/openssh10.conf` and `ssh/openssh10-crypto.conf` to `~/.ssh/` on systems with OpenSSH 10.0 or newer.
 - `tests`: Unit tests for the scripts in this repository
 - `tmux`: tmux terminal multiplexer configs
 - `usbip`: USB/IP configs for passing USB devices over IP

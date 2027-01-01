@@ -94,7 +94,7 @@ physics/kale/config.sh
 pythia8*
 samba/cepces
 samba/sscep
-ssh/sga_linux_amd64
+agx_scripts/ssh/sga_linux_amd64
 agx_scripts/testing/geekbench/Geekbench*
 agx_scripts/testing/linpeas.sh
 agx_scripts/testing/lynis

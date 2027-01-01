@@ -1,12 +1,11 @@
 """Tests for ./agx_scripts/git/configure.py.
 
-The tests use temporary directories instead of the real ``~/.config/git`` and ``./git``.
+The tests use temporary directories instead of the real ``agx_scripts/git``.
 """
 
 import contextlib
 import io
 import pathlib
-import sys
 import tempfile
 import types
 import unittest
@@ -34,9 +33,8 @@ def can_create_file_symlinks(tmp: pathlib.Path) -> bool:
 
 
 class GitConfigureTestCase(unittest.TestCase):
-    """Tests for linking the Git config directory and installing the private config."""
+    """Tests for installing the private config."""
 
-    config_dir: pathlib.Path
     private: pathlib.Path
     shared: pathlib.Path
     tmp: pathlib.Path
@@ -51,50 +49,10 @@ class GitConfigureTestCase(unittest.TestCase):
         self.private = self.tmp / "private-scripts" / "git" / "config_work"
         self.private.parent.mkdir(parents=True)
         self.private.write_text("[user]\n    name = Test\n")
-        self.config_dir = self.tmp / "home" / ".config" / "git"
 
     def tearDown(self) -> None:
-        """Remove the temporary directories, without following the links."""
-        if git_configure.is_link(self.config_dir):
-            git_configure.remove_link(self.config_dir)
+        """Remove the temporary directories."""
         self._tmp.cleanup()
-
-    def link(self) -> pathlib.Path | None:
-        """Link the config directory to the shared directory without printing.
-
-        :return: path of the backup, if one was created
-        """
-        with contextlib.redirect_stdout(io.StringIO()):
-            return git_configure.link_config_dir(self.config_dir, self.shared)
-
-    def test_link_config_dir(self) -> None:
-        """Check that the config directory is linked and that relinking is a no-op."""
-        assert self.link() is None
-        assert git_configure.is_link(self.config_dir)
-        assert self.config_dir.resolve() == self.shared.resolve()
-        assert (self.config_dir / "config").is_file()
-        assert self.link() is None
-        assert self.config_dir.resolve() == self.shared.resolve()
-
-    def test_link_config_dir_backs_up_existing_dir(self) -> None:
-        """Check that an existing config directory is moved to a backup with its contents."""
-        self.config_dir.mkdir(parents=True)
-        (self.config_dir / "ignore").write_text("*.swp\n")
-        backup = self.link()
-        assert backup is not None
-        assert (backup / "ignore").read_text() == "*.swp\n"
-        assert self.config_dir.resolve() == self.shared.resolve()
-
-    def test_link_config_dir_replaces_other_link(self) -> None:
-        """Check that a link elsewhere is replaced without touching its old target."""
-        other = self.tmp / "other"
-        other.mkdir()
-        (other / "config").write_text("old\n")
-        self.config_dir.parent.mkdir(parents=True)
-        git_configure.create_dir_link(self.config_dir, other)
-        assert self.link() is None
-        assert self.config_dir.resolve() == self.shared.resolve()
-        assert (other / "config").read_text() == "old\n"
 
     def test_copy_private_config(self) -> None:
         """Check that the private config is copied, and that a rerun updates the copy."""
@@ -149,13 +107,6 @@ class GitConfigureTestCase(unittest.TestCase):
         with contextlib.redirect_stderr(stderr):
             assert git_configure.main([str(self.tmp / "missing")]) == 1
         assert "does not exist" in stderr.getvalue()
-
-    @unittest.skipUnless(sys.platform == "win32", "Directory junctions exist only on Windows.")
-    def test_junction_on_windows(self) -> None:
-        """Check that a directory junction is used on Windows."""
-        self.link()
-        assert self.config_dir.is_junction()
-        assert not self.config_dir.is_symlink()
 
 
 if __name__ == "__main__":

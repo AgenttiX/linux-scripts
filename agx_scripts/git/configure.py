@@ -21,41 +21,18 @@ which is presumed to be next to this repository, e.g. ``python3 -m agx_scripts.g
 
 import argparse
 from collections.abc import Sequence
-import datetime
 import pathlib
 import shutil
 import sys
 
-if sys.platform == "win32":
-    import _winapi
+# Allow running this file directly as a script.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
+from agx_scripts.utils.links import link_path
 
 GIT_DIR = pathlib.Path(__file__).resolve().parent
 CONFIG_DIR = pathlib.Path.home() / ".config" / "git"
 PRIVATE_CONFIG_NAME = "config_private"
 PRIVATE_GIT_DIR = GIT_DIR.parent.parent.parent / "private-scripts" / "git"
-
-
-def backup_path(path: pathlib.Path) -> pathlib.Path:
-    """Get a path for a backup of the given path.
-
-    :param path: path to back up
-    :return: path with a timestamp suffix in the same directory
-    """
-    timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    return path.with_name(f"{path.name}.backup_{timestamp}")
-
-
-def create_dir_link(link: pathlib.Path, target: pathlib.Path) -> None:
-    """Create a link to a directory without administrator privileges.
-
-    :param link: path of the link to create
-    :param target: existing directory that the link points to
-    """
-    if sys.platform == "win32":
-        # Unlike symbolic links, directory junctions can be created without administrator privileges.
-        _winapi.CreateJunction(str(target.resolve()), str(link))
-    else:
-        link.symlink_to(target.resolve(), target_is_directory=True)
 
 
 def install_private_config(
@@ -86,53 +63,6 @@ def install_private_config(
     else:
         dest.symlink_to(source)
     return dest
-
-
-def is_link(path: pathlib.Path) -> bool:
-    """Check whether the path is a symbolic link or a directory junction.
-
-    :param path: path to check
-    :return: whether the path is a link
-    """
-    return path.is_symlink() or path.is_junction()
-
-
-def link_config_dir(config_dir: pathlib.Path = CONFIG_DIR, target: pathlib.Path = GIT_DIR) -> pathlib.Path | None:
-    """Link the Git config directory to the target directory.
-
-    An existing link elsewhere is replaced, and an existing file or directory is moved to a backup.
-
-    :param config_dir: path of the link, usually ``~/.config/git``
-    :param target: directory containing the shared config
-    :return: path of the backup, if one was created
-    """
-    backup = None
-    if is_link(config_dir):
-        if config_dir.resolve() == target.resolve():
-            print(f"{config_dir} already links to {target}.")
-            return None
-        print(f"Replacing the link {config_dir} -> {config_dir.resolve()}")
-        remove_link(config_dir)
-    elif config_dir.exists():
-        backup = backup_path(config_dir)
-        config_dir.rename(backup)
-        print(f"Moved the existing {config_dir} to {backup}")
-    config_dir.parent.mkdir(parents=True, exist_ok=True)
-    create_dir_link(config_dir, target)
-    print(f"Linked {config_dir} -> {target}")
-    return backup
-
-
-def remove_link(path: pathlib.Path) -> None:
-    """Remove a symbolic link or a directory junction without touching its target.
-
-    :param path: link to remove
-    """
-    if path.is_junction():
-        # A junction is removed like an empty directory.
-        path.rmdir()
-    else:
-        path.unlink()
 
 
 def resolve_private_config(path: pathlib.Path, private_dir: pathlib.Path = PRIVATE_GIT_DIR) -> pathlib.Path:
@@ -169,7 +99,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     action = "Copied" if sys.platform == "win32" else "Linked"
     print(f"{action} the private config {private_config.resolve()} to {GIT_DIR / PRIVATE_CONFIG_NAME}")
-    backup = link_config_dir()
+    backup = link_path(CONFIG_DIR, GIT_DIR)
     if backup is not None:
         print(f"Check {backup} for files that should be moved to the new config directory.")
 

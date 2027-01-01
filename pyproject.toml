@@ -212,6 +212,7 @@ source-exclude = [
     "/agx_scripts/git/config_private",
     "keys",
     "logs",
+    "/agx_scripts/ssh/sga_linux_amd64",
     "/agx_scripts/testing/geekbench/Geekbench*",
     "/agx_scripts/testing/linpeas.sh",
     "/agx_scripts/testing/lynis",
