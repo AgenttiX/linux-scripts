@@ -13,6 +13,7 @@ import sys
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 from agx_scripts.maintenance import bleachbit, cleanup, common, disks, packages, scanners
+from agx_scripts.utils.logging import setup_logging
 from agx_scripts.utils.misc import print_info
 from agx_scripts.utils.root import alert_if_not_root
 from agx_scripts.utils.run import run
@@ -42,7 +43,7 @@ def main(argv: list[str] | None = None) -> None:
     """
     args = parse_args(argv)
     alert_if_not_root()
-    log_path = common.setup_logging("maintenance_sudo")
+    log_path = setup_logging("maintenance_sudo")
     logger.info("Args: %s", args)
 
     if args.bleachbit_only:

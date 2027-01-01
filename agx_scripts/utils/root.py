@@ -43,6 +43,26 @@ def alert_if_root(fail: bool = False) -> None:
         logger.warning(text)
 
 
+def is_root() -> bool:
+    """Check whether the script is run as root.
+
+    :return: whether the effective user is root
+    """
+    return os.geteuid() == 0
+
+
+def require_not_root() -> None:
+    """Exit if the script is run as root."""
+    if is_root():
+        raise SystemExit("This script should not be run as root.")
+
+
+def require_root() -> None:
+    """Exit if the script is not run as root."""
+    if not is_root():
+        raise SystemExit("This script should be run as root.")
+
+
 def rerun_as_root(script: str, args: Sequence[str] = ()) -> None:
     """Replace this process with the given Python script run as root with sudo, if not already root.
 

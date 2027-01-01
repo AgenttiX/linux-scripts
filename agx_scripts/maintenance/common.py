@@ -2,11 +2,7 @@
 
 import argparse
 from collections.abc import Callable, Iterable
-import logging
 import pathlib
-import time
-
-from agx_scripts.utils.paths import LOG_DIR
 
 PACKAGE_DIR: pathlib.Path = pathlib.Path(__file__).resolve().parent
 #: The root part is run with the system Python instead of e.g. a virtual environment of the user.
@@ -34,19 +30,3 @@ def run_steps(steps: Iterable[Callable[[], None]]) -> None:
         if i:
             print()
         step()
-
-
-def setup_logging(name: str) -> pathlib.Path:
-    """Configure logging to a timestamped file in the log directory.
-
-    :param name: prefix of the log file name
-    :return: path of the log file
-    """
-    LOG_DIR.mkdir(exist_ok=True)
-    path = LOG_DIR / f"{name}_{time.strftime('%Y-%m-%d_%H-%M-%S')}.txt"
-    logging.basicConfig(
-        handlers=[logging.FileHandler(path)],
-        level=logging.DEBUG,
-        format="%(asctime)s %(levelname)-8s %(message)s",
-    )
-    return path

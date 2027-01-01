@@ -4,6 +4,10 @@ Only the Python standard library is used, so that this can be used by scripts th
 """
 
 import base64
+import pathlib
+
+from agx_scripts.utils.download import download
+from agx_scripts.utils.files import write_file
 
 ARMOR_BEGIN = "-----BEGIN PGP PUBLIC KEY BLOCK-----"
 ARMOR_END = "-----END PGP PUBLIC KEY BLOCK-----"
@@ -57,6 +61,20 @@ def dearmor(data: bytes) -> bytes:
     if not result:
         raise ValueError("No ASCII-armored public key block was found.")
     return result
+
+
+def download_gpg_key(url: str, path: pathlib.Path) -> None:
+    """Download a GPG key and save it in the binary format.
+
+    Keys that are already binary are saved as-is, and ASCII-armored keys are dearmored.
+
+    :param url: URL of the key
+    :param path: path to save the key to
+    """
+    data = download(url)
+    if is_armored(data):
+        data = dearmor(data)
+    write_file(path, data)
 
 
 def is_armored(data: bytes) -> bool:

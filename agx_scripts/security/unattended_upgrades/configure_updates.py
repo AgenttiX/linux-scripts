@@ -13,8 +13,8 @@ import sys
 
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent.parent))
-from agx_scripts.install.utils import require_root
 from agx_scripts.utils.files import install_file
+from agx_scripts.utils.root import require_root
 
 SCRIPT_DIR: pathlib.Path = pathlib.Path(__file__).resolve().parent
 CONFIG_SOURCE: pathlib.Path = SCRIPT_DIR / "50unattended-upgrades"

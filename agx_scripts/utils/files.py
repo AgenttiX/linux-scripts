@@ -26,6 +26,16 @@ def edit_file(path: pathlib.Path, edit: Callable[[str], str]) -> bool:
     return True
 
 
+def find_files_recursive(path: str, regex: str) -> list[pathlib.Path]:
+    """Find files recursively.
+
+    :param path: folder to search
+    :param regex: glob pattern of the file names
+    :return: paths of the found files
+    """
+    return list(pathlib.Path(path).rglob(regex))
+
+
 def install_file(source: pathlib.Path, target: pathlib.Path, mode: int = 0o644) -> None:
     """Copy a file so that the copy is owned by root, using sudo if not already root.
 
@@ -38,6 +48,23 @@ def install_file(source: pathlib.Path, target: pathlib.Path, mode: int = 0o644) 
     """
     run_interactive(
         ["install", "-D", "-o", "root", "-g", "root", "-m", f"{mode:o}", str(source), str(target)], sudo=True)
+
+
+def write_atomically(path: pathlib.Path, content: str) -> None:
+    """Replace the content of an existing file atomically, while retaining its permissions.
+
+    :param path: path of the file
+    :param content: new content
+    """
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f"{path.name}.")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as file:
+            file.write(content)
+        os.chmod(tmp_name, path.stat().st_mode)
+        os.replace(tmp_name, path)
+    except BaseException:
+        os.unlink(tmp_name)
+        raise
 
 
 def write_file(path: pathlib.Path, content: str | bytes, mode: int = 0o644) -> None:

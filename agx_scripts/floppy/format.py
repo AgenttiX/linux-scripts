@@ -17,9 +17,8 @@ import sys
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 from agx_scripts.install import apt
-from agx_scripts.install.utils import command_exists
 from agx_scripts.security.disks import check_disk, confirm_erase
-from agx_scripts.utils.misc import line_buffer_stdout
+from agx_scripts.utils.misc import command_exists, line_buffer_stdout
 from agx_scripts.utils.run import run, run_interactive
 
 #: Capacity of the largest standard floppies (ED) in bytes. Anything larger is some other kind of a disk.

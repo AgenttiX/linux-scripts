@@ -16,8 +16,8 @@ class InstallTestCase(unittest.TestCase):
     def _main(self, *args: str) -> mock.MagicMock:
         with (
             mock.patch.object(sys, "argv", ["install.py", "--desktop-env=KDE", *args]),
-            mock.patch.object(install_utils, "require_not_root"),
-            mock.patch.object(install_utils, "setup_logging"),
+            mock.patch.object(install, "require_not_root"),
+            mock.patch.object(install, "setup_console_logging"),
             mock.patch.object(install_utils, "run") as run,
             mock.patch.object(flatpak, "install_packages"),
             mock.patch.object(asdf, "install_plugins"),

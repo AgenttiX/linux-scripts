@@ -1,19 +1,8 @@
 """Utilities for the image scripts."""
 
 import datetime
-import pathlib
 
 import exif
-
-
-def find_files_recursive(path: str, regex: str = "*.jpg") -> list[pathlib.Path]:
-    """Find files recursively.
-
-    :param path: folder to search
-    :param regex: glob pattern of the file names
-    :return: paths of the found files
-    """
-    return list(pathlib.Path(path).rglob(regex))
 
 
 def get_timestamp(img: exif.Image) -> datetime.datetime | None:

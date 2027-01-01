@@ -13,6 +13,8 @@ import sys
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 from agx_scripts.install import utils
+from agx_scripts.utils.logging import setup_console_logging
+from agx_scripts.utils.misc import command_exists
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -66,7 +68,7 @@ def install_packages(info: utils.SystemInfo, assume_yes: bool = False) -> None:
     :param info: system information
     :param assume_yes: whether to skip the confirmations
     """
-    if not utils.command_exists("flatpak"):
+    if not command_exists("flatpak"):
         logger.warning("Flatpak was not found. Skipping the installation of Flatpak packages.")
         return
     packages = get_packages(info)
@@ -82,7 +84,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     utils.add_common_args(parser)
     args = parser.parse_args()
-    utils.setup_logging()
+    setup_console_logging()
     install_packages(utils.SystemInfo.detect(args.desktop_env), assume_yes=args.yes)
 
 

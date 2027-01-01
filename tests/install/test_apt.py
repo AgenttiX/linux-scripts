@@ -19,8 +19,8 @@ class AptTestCase(unittest.TestCase):
         """Mock running the commands."""
         self.enterContext(contextlib.redirect_stdout(io.StringIO()))
         self.command_exists: mock.MagicMock = self.enterContext(
-            mock.patch.object(apt.utils, "command_exists", return_value=True))
-        self.is_root: mock.MagicMock = self.enterContext(mock.patch.object(apt.utils, "is_root", return_value=False))
+            mock.patch.object(apt, "command_exists", return_value=True))
+        self.is_root: mock.MagicMock = self.enterContext(mock.patch.object(apt, "is_root", return_value=False))
         self.run_command: mock.MagicMock = self.enterContext(mock.patch.object(apt.utils, "run"))
 
     def test_ensure_command(self) -> None:

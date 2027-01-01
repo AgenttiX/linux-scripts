@@ -1,9 +1,12 @@
 """Tests for ./agx_scripts/pgp/pgp.py."""
 
 import base64
+import pathlib
 import shutil
 import subprocess
+import tempfile
 import unittest
+from unittest import mock
 
 import pytest
 
@@ -60,6 +63,15 @@ class PGPTestCase(unittest.TestCase):
             pgp.dearmor(b"not a key")
         with pytest.raises(ValueError, match="no end line"):
             pgp.dearmor(f"{pgp.ARMOR_BEGIN}\n\nAAAA\n".encode())
+
+    def test_download_gpg_key(self) -> None:
+        """Check that both armored and binary keys are saved in the binary format."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir) / "key.gpg"
+            for data in (armor(b"test"), b"test"):
+                with self.subTest(data=data), mock.patch.object(pgp, "download", return_value=data):
+                    pgp.download_gpg_key("https://example.com/key", path)
+                    assert path.read_bytes() == b"test"
 
     def test_is_armored(self) -> None:
         """Check that binary keys are not detected as armored."""

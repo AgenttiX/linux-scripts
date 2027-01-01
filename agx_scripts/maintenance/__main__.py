@@ -18,6 +18,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 from agx_scripts.git import pull
 from agx_scripts.maintenance import bleachbit, cleanup, common, disks, packages
+from agx_scripts.utils.logging import setup_logging
 from agx_scripts.utils.misc import print_info
 from agx_scripts.utils.paths import REPO_DIR
 from agx_scripts.utils.root import alert_if_root
@@ -88,7 +89,7 @@ def main(argv: list[str] | None = None) -> None:
     """
     args = parse_args(argv)
     alert_if_root(fail=True)
-    log_path = common.setup_logging("maintenance")
+    log_path = setup_logging("maintenance")
     logger.info("Args: %s", args)
     if args.virtualbox:
         raise NotImplementedError("VirtualBox support does not work yet.")

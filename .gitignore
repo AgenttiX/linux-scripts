@@ -34,6 +34,7 @@ venv
 *.sha256
 *.tar
 *.tar.gz
+*.tar.xz
 *.tgz
 *.zip
 .zsh_history

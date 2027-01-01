@@ -11,8 +11,12 @@ import tempfile
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 from agx_scripts.install import apt, utils
+from agx_scripts.pgp.pgp import download_gpg_key
 from agx_scripts.utils.download import download_file
 from agx_scripts.utils.files import write_file
+from agx_scripts.utils.logging import setup_console_logging
+from agx_scripts.utils.misc import command_exists
+from agx_scripts.utils.root import require_root
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -65,7 +69,7 @@ class AptSource:
         """Download the signing key and write the .sources file."""
         logger.info("Configuring the %s repository.", self.name)
         if self.key_url is not None:
-            utils.download_gpg_key(self.key_url, self.signed_by)
+            download_gpg_key(self.key_url, self.signed_by)
         write_file(self.path, self.render())
 
 
@@ -237,7 +241,7 @@ def setup_sources(info: utils.SystemInfo, assume_yes: bool = False) -> None:
     # Speedtest
     # curl -s https://packagecloud.io/install/repositories/ookla/speedtest-cli/script.deb.sh | bash
 
-    if info.is_desktop and utils.command_exists("teamviewer"):
+    if info.is_desktop and command_exists("teamviewer"):
         utils.run(["teamviewer", "repo", "default"])
 
     for ppa in get_ppas(info):
@@ -263,8 +267,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     utils.add_common_args(parser)
     args = parser.parse_args()
-    utils.setup_logging()
-    utils.require_root()
+    setup_console_logging()
+    require_root()
     setup_sources(utils.SystemInfo.detect(args.desktop_env), assume_yes=args.yes)
 
 

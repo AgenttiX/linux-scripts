@@ -5,7 +5,6 @@ import unittest
 from unittest import mock
 
 from agx_scripts.install import apparmor, apt_packages, apt_sources, install_sudo, snap
-from agx_scripts.install import utils as install_utils
 
 
 class InstallSudoTestCase(unittest.TestCase):
@@ -14,9 +13,9 @@ class InstallSudoTestCase(unittest.TestCase):
     def _main(self, *args: str) -> mock.MagicMock:
         with (
             mock.patch.object(sys, "argv", ["install_sudo.py", "--desktop-env=", *args]),
-            mock.patch.object(install_utils, "require_root"),
-            mock.patch.object(install_utils, "setup_logging"),
-            mock.patch.object(install_utils, "command_exists", return_value=True),
+            mock.patch.object(install_sudo, "require_root"),
+            mock.patch.object(install_sudo, "setup_console_logging"),
+            mock.patch.object(install_sudo, "command_exists", return_value=True),
             mock.patch.object(apt_sources, "setup_sources") as setup_sources,
             mock.patch.object(apt_packages, "install_packages") as install_packages,
             mock.patch.object(snap, "install_snaps"),

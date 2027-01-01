@@ -32,8 +32,8 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 from agx_scripts.floppy.format import Medium, check_floppy_drive, ensure_tools, format_floppy, read_medium
 from agx_scripts.install import apt
-from agx_scripts.install.utils import require_not_root
 from agx_scripts.utils.misc import line_buffer_stdout, yes_or_no
+from agx_scripts.utils.root import require_not_root
 from agx_scripts.utils.run import run_interactive
 
 BACKUP_DIR: pathlib.Path = pathlib.Path.home() / "floppy-backup"

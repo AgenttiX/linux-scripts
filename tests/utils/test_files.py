@@ -29,6 +29,26 @@ class FilesTestCase(unittest.TestCase):
         run.assert_called_once_with(
             ["install", "-D", "-o", "root", "-g", "root", "-m", "755", "/source", "/target"], sudo=True)
 
+    def test_find_files_recursive(self) -> None:
+        """Check that the matching files are found also in sub-directories."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir) / "sub" / "a.jpg"
+            path.parent.mkdir()
+            path.touch()
+            path.with_suffix(".txt").touch()
+            assert files.find_files_recursive(temp_dir, "*.jpg") == [path]
+
+    def test_write_atomically(self) -> None:
+        """Check that the content is replaced while retaining the permissions and without leftovers."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir) / "file"
+            path.write_text("old")
+            path.chmod(0o600)
+            files.write_atomically(path, "new")
+            assert path.read_text() == "new"
+            assert path.stat().st_mode & 0o777 == 0o600
+            assert list(path.parent.iterdir()) == [path]
+
     def test_write_file(self) -> None:
         """Check that files are written atomically with the given mode and without leftovers."""
         with tempfile.TemporaryDirectory() as temp_dir:

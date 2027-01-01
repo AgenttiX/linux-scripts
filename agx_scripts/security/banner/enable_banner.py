@@ -12,9 +12,9 @@ import sys
 
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent.parent))
-from agx_scripts.install.utils import require_root
 from agx_scripts.ssh import sshd
 from agx_scripts.utils.files import install_file
+from agx_scripts.utils.root import require_root
 from agx_scripts.utils.run import run
 
 BANNER_SOURCE: pathlib.Path = pathlib.Path(__file__).resolve().parent / "issue.net"

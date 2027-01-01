@@ -10,7 +10,10 @@ import pathlib
 import re
 import socket
 import sys
-import tempfile
+
+# Allow running this file directly as a script.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
+from agx_scripts.utils.files import write_atomically
 
 CONFIG_DIR_PATTERN: re.Pattern[str] = re.compile(r"PyCharm(\d+)\.(\d+)")
 MAX_HEAP_MIB = 16384
@@ -95,23 +98,6 @@ def set_option(lines: list[str], prefix: str, value: str) -> list[str]:
     if not done:
         updated.append(option)
     return updated
-
-
-def write_atomically(path: pathlib.Path, content: str) -> None:
-    """Replace the content of an existing file atomically, while retaining its permissions.
-
-    :param path: path of the file
-    :param content: new content
-    """
-    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f"{path.name}.")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as file:
-            file.write(content)
-        os.chmod(tmp_name, path.stat().st_mode)
-        os.replace(tmp_name, path)
-    except BaseException:
-        os.unlink(tmp_name)
-        raise
 
 
 def main() -> int:

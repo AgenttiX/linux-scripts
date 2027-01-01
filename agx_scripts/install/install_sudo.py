@@ -19,6 +19,9 @@ from agx_scripts.install import (
     snap,
     utils,
 )
+from agx_scripts.utils.logging import setup_console_logging
+from agx_scripts.utils.misc import command_exists
+from agx_scripts.utils.root import require_root
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -29,11 +32,11 @@ def main() -> None:
     utils.add_common_args(parser)
     parser.add_argument("--sources", action="store_true", help="Configure the apt repositories first")
     args = parser.parse_args()
-    utils.setup_logging()
-    utils.require_root()
+    setup_console_logging()
+    require_root()
 
     info = utils.SystemInfo.detect(args.desktop_env)
-    if utils.command_exists("apt"):
+    if command_exists("apt"):
         if args.sources:
             apt_sources.setup_sources(info, assume_yes=args.yes)
         apt_packages.install_packages(info, assume_yes=args.yes)

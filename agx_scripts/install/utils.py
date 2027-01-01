@@ -12,13 +12,12 @@ import logging
 import os
 import pathlib
 import platform
-import shutil
 import subprocess
 import typing
 
-from agx_scripts.pgp import pgp
-from agx_scripts.utils.download import download
-from agx_scripts.utils.files import write_file
+from agx_scripts.sysinfo.chassis import detect_chassis
+from agx_scripts.sysinfo.os import os_release
+from agx_scripts.utils.misc import command_exists
 from agx_scripts.utils.read import read_text
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -35,15 +34,6 @@ ARCHITECTURES = {
     "riscv64": "riscv64",
     "s390x": "s390x",
     "x86_64": "amd64",
-}
-#: Mapping from SMBIOS chassis types to the chassis names used by hostnamectl
-CHASSIS_TYPES = {
-    3: "desktop", 4: "desktop", 6: "desktop", 7: "desktop", 13: "desktop", 35: "desktop", 36: "desktop",
-    8: "laptop", 9: "laptop", 10: "laptop", 14: "laptop",
-    11: "handset",
-    17: "server", 28: "server", 29: "server",
-    30: "tablet",
-    31: "convertible", 32: "convertible",
 }
 CPUINFO_PATH: pathlib.Path = pathlib.Path("/proc/cpuinfo")
 DMI_CHASSIS_TYPE_PATH: pathlib.Path = pathlib.Path("/sys/class/dmi/id/chassis_type")
@@ -98,7 +88,7 @@ class SystemInfo:
             has_intel_cpu="GenuineIntel" in cpuinfo,
             has_nvidia_gpu=command_exists("nvidia-smi"),
             is_physical=is_physical,
-            os_release=parse_os_release(read_text(OS_RELEASE_PATH) or ""),
+            os_release=os_release(read_text(OS_RELEASE_PATH) or ""),
         )
 
 
@@ -114,86 +104,6 @@ def add_common_args(parser: argparse.ArgumentParser) -> None:
              "Defaults to the value of XDG_CURRENT_DESKTOP.",
     )
     parser.add_argument("-y", "--yes", action="store_true", help="Do not ask for confirmations")
-
-
-def command_exists(command: str) -> bool:
-    """Check whether a command is available in PATH.
-
-    :param command: name of the command
-    :return: whether the command exists
-    """
-    return shutil.which(command) is not None
-
-
-def detect_chassis(machine_info: str, dmi_chassis_type: str, is_physical: bool) -> str:
-    """Detect the chassis type similarly to ``hostnamectl chassis``.
-
-    :param machine_info: contents of ``/etc/machine-info``
-    :param dmi_chassis_type: contents of ``/sys/class/dmi/id/chassis_type``
-    :param is_physical: whether the system is running on physical hardware
-    :return: chassis type, or an empty string if it could not be detected
-    """
-    chassis = parse_os_release(machine_info).get("CHASSIS")
-    if chassis:
-        return chassis
-    if not is_physical:
-        return "vm"
-    try:
-        return CHASSIS_TYPES.get(int(dmi_chassis_type), "")
-    except ValueError:
-        return ""
-
-
-def download_gpg_key(url: str, path: pathlib.Path) -> None:
-    """Download a GPG key and save it in the binary format.
-
-    Keys that are already binary are saved as-is, and ASCII-armored keys are dearmored.
-
-    :param url: URL of the key
-    :param path: path to save the key to
-    """
-    data = download(url)
-    if pgp.is_armored(data):
-        data = pgp.dearmor(data)
-    write_file(path, data)
-
-
-def is_root() -> bool:
-    """Check whether the script is run as root.
-
-    :return: whether the effective user is root
-    """
-    return os.geteuid() == 0
-
-
-def parse_os_release(text: str) -> dict[str, str]:
-    """Parse the contents of ``/etc/os-release``.
-
-    :param text: contents of the file
-    :return: the key-value pairs of the file
-    """
-    values = {}
-    for line in text.splitlines():
-        line = line.strip()  # noqa: PLW2901
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":  # noqa: PLR2004
-            value = value[1:-1]
-        values[key] = value
-    return values
-
-
-def require_not_root() -> None:
-    """Exit if the script is run as root."""
-    if is_root():
-        raise SystemExit("This script should not be run as root.")
-
-
-def require_root() -> None:
-    """Exit if the script is not run as root."""
-    if not is_root():
-        raise SystemExit("This script should be run as root.")
 
 
 def run(
@@ -212,8 +122,3 @@ def run(
     logger.debug("Running: %s", " ".join(str(part) for part in command))
     result = subprocess.run(command, capture_output=capture, check=check, text=True, **kwargs)
     return result.stdout.strip() if capture else ""
-
-
-def setup_logging() -> None:
-    """Configure logging for the installation scripts."""
-    logging.basicConfig(level=logging.INFO, format="%(message)s")

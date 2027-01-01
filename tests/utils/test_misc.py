@@ -13,6 +13,11 @@ class UtilsTestCase(unittest.TestCase):
         assert misc.apply_backspaces("File ... 10%\b\b\b   \b\b\b50%\b\b\b   \b\b\bOK!") == "File ... OK!"
         assert misc.apply_backspaces("\b\btest") == "test"
 
+    def test_command_exists(self) -> None:
+        """Check that only the available commands are found."""
+        assert misc.command_exists("sh")
+        assert not misc.command_exists("nonexistent-command")
+
     @staticmethod
     def test_print_info() -> None:
         """Check that printing info does not fail."""

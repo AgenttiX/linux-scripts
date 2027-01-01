@@ -16,10 +16,10 @@ import time
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 from agx_scripts.install import apt
-from agx_scripts.install.utils import require_root
-from agx_scripts.maintenance.common import setup_logging
 from agx_scripts.security.disks import check_nvme, confirm_erase
+from agx_scripts.utils.logging import setup_logging
 from agx_scripts.utils.misc import line_buffer_stdout, print_info, yes_or_no
+from agx_scripts.utils.root import require_root
 from agx_scripts.utils.run import run, run_cmd
 
 ALLOW_TPM_PATH: pathlib.Path = pathlib.Path("/sys/module/libata/parameters/allow_tpm")

@@ -10,6 +10,7 @@ import io
 import logging
 import os
 import pwd
+import shutil
 import sys
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -28,6 +29,15 @@ def apply_backspaces(text: str) -> str:
         elif chars:
             chars.pop()
     return "".join(chars)
+
+
+def command_exists(command: str) -> bool:
+    """Check whether a command is available in PATH.
+
+    :param command: name of the command
+    :return: whether the command exists
+    """
+    return shutil.which(command) is not None
 
 
 def get_user() -> str:

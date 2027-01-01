@@ -37,6 +37,16 @@ class RootTestCase(unittest.TestCase):
         with pytest.raises(RuntimeError):
             root.alert_if_root(fail=True)
 
+    def test_require_root(self) -> None:
+        """The script is stopped if it's run as the wrong user."""
+        root.require_not_root()
+        with pytest.raises(SystemExit):
+            root.require_root()
+        self.geteuid.return_value = 0
+        root.require_root()
+        with pytest.raises(SystemExit):
+            root.require_not_root()
+
     def test_rerun_as_root(self) -> None:
         """The script is re-run with sudo only if not already root."""
         root.rerun_as_root("/test.py", ["--status"])

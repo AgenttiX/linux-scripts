@@ -21,6 +21,8 @@ from agx_scripts.install import (
     flatpak,
     utils,
 )
+from agx_scripts.utils.logging import setup_console_logging
+from agx_scripts.utils.root import require_not_root
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -53,8 +55,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.skip_sudo and args.sources:
         parser.error("--sources requires root privileges and cannot be used with --skip-sudo")
-    utils.setup_logging()
-    utils.require_not_root()
+    setup_console_logging()
+    require_not_root()
 
     desktop_env = os.environ.get("XDG_CURRENT_DESKTOP", "") if args.desktop_env is None else args.desktop_env
     if not args.skip_sudo:
@@ -66,7 +68,7 @@ def main() -> None:
     asdf.install_plugins(info)
 
     # Installing uv requires piping an external script to a shell, so it's left for the user to do manually.
-    # if not utils.command_exists("uv"):
+    # if not misc.command_exists("uv"):
     #     curl -LsSf https://astral.sh/uv/install.sh | sh
     logger.info("Software installed.")
 

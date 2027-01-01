@@ -9,6 +9,9 @@ import sys
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 from agx_scripts.install import utils
+from agx_scripts.utils.logging import setup_console_logging
+from agx_scripts.utils.misc import command_exists
+from agx_scripts.utils.root import require_not_root
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -36,7 +39,7 @@ def install_plugins(info: utils.SystemInfo) -> None:
 
     :param info: system information
     """
-    if not utils.command_exists("asdf"):
+    if not command_exists("asdf"):
         logger.warning("asdf was not found. Skipping the installation of asdf plugins.")
         return
     for plugin in get_plugins(info):
@@ -51,8 +54,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     utils.add_common_args(parser)
     args = parser.parse_args()
-    utils.setup_logging()
-    utils.require_not_root()
+    setup_console_logging()
+    require_not_root()
     install_plugins(utils.SystemInfo.detect(args.desktop_env))
 
 

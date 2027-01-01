@@ -11,6 +11,8 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 from agx_scripts.install import utils
 from agx_scripts.utils.files import write_file
+from agx_scripts.utils.logging import setup_console_logging
+from agx_scripts.utils.root import require_root
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -63,8 +65,8 @@ def fix_unprivileged_userns() -> None:
 
 def main() -> None:
     """Configure the AppArmor profiles."""
-    utils.setup_logging()
-    utils.require_root()
+    setup_console_logging()
+    require_root()
     fix_unprivileged_userns()
 
 

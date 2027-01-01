@@ -193,6 +193,7 @@ source-exclude = [
     "*.sha256",
     "*.tar",
     "*.tar.gz",
+    "*.tar.xz",
     "*.tgz",
     "*.zip",
     "/agx_scripts/android/apps",

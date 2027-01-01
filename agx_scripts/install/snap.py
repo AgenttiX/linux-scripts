@@ -3,6 +3,7 @@
 import logging
 
 from agx_scripts.install import utils
+from agx_scripts.utils.misc import command_exists
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -24,7 +25,7 @@ def install_snaps(info: utils.SystemInfo) -> None:
     """
     if not info.is_desktop:
         return
-    if not utils.command_exists("snap"):
+    if not command_exists("snap"):
         logger.warning("Snap was not found. Skipping the installation of Snap packages.")
         return
     logger.info("Installing Snap packages.")
