@@ -5,5 +5,5 @@ git-pull() {
   # Arguments are passed to the script, e.g. "git-pull -j 1" for sequential pulls.
   local dir
   dir="$(git-repo-dir linux-scripts)" || return
-  python3 "${dir}/agx_scripts/git/pull.py" "${@}"
+  uv run --project "${dir}" git-pull "${@}"
 }

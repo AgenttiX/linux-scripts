@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import unittest
 
-from tests.helpers import GIT_ZSH, UTILS_ZSH
+from tests.helpers import AUDIO_ZSH, GIT_ZSH, UTILS_ZSH, VIDEO_ZSH
 
 
 class ZshGitRepoTestCase(unittest.TestCase):
@@ -24,8 +24,8 @@ class ZshGitRepoTestCase(unittest.TestCase):
 
     def _run(self, command: str) -> subprocess.CompletedProcess[str]:
         # The external commands are replaced with functions that print their arguments.
-        stubs = "; ".join(f'{name}() {{ print -r -- {name} "${{@}}" }}' for name in ("python3", "sudo", "uv"))
-        sources = "; ".join(f"source {shlex.quote(str(path))}" for path in (UTILS_ZSH, GIT_ZSH))
+        stubs = "; ".join(f'{name}() {{ print -r -- {name} "${{@}}" }}' for name in ("sudo", "uv"))
+        sources = "; ".join(f"source {shlex.quote(str(path))}" for path in (AUDIO_ZSH, GIT_ZSH, UTILS_ZSH, VIDEO_ZSH))
         # The newline is needed, since aliases are expanded when a line is parsed.
         return subprocess.run(
             ["zsh", "-f", "-c", f"{sources}; {stubs}\n{command}"],
@@ -56,11 +56,23 @@ class ZshGitRepoTestCase(unittest.TestCase):
             script.write_text("#!/bin/sh\necho cleared\n")
             script.chmod(0o755)
             for command, expected in (
+                (
+                    "active-users",
+                    f"uv run --project {base}/linux-scripts per-user-usage --non-system --sort-by-name\n",
+                ),
                 ("agx-ai 'a b'", f"uv run --project {base}/agx-ai agx-ai a b\n"),
+                ("audioconf tv", f"uv run --project {base}/linux-scripts -m agx_scripts.audio.pipewire tv\n"),
+                (
+                    "audioconf_pulseaudio tb",
+                    f"uv run --project {base}/linux-scripts -m agx_scripts.audio.pulseaudio tb\n",
+                ),
                 ("clear-history", "cleared\n"),
-                ("git-pull -j 1", f"python3 {base}/linux-scripts/agx_scripts/git/pull.py -j 1\n"),
+                ("fix-rotation 'a b'", f"uv run --project {base}/linux-scripts fix-rotation a b\n"),
+                ("git-pull -j 1", f"uv run --project {base}/linux-scripts git-pull -j 1\n"),
                 ("modem status", f"sudo {base}/linux-scripts/agx_scripts/wwan/wwan.py status\n"),
+                ("monitorconf pc", f"uv run --project {base}/linux-scripts -m agx_scripts.kde.monitors pc\n"),
                 ("owui2pdf 'a b'", f"uv run --project {base}/agx-ai -m agx_ai.owui2pdf a b\n"),
+                ("trim-video a 1 2 b", f"uv run --project {base}/linux-scripts trim-video a 1 2 b\n"),
             ):
                 with self.subTest(parent=parent, command=command):
                     result = self._run(command)
@@ -70,7 +82,10 @@ class ZshGitRepoTestCase(unittest.TestCase):
 
     def test_missing_repository(self) -> None:
         """Check that a missing repository is an error and that nothing is run."""
-        for command in ("agx-ai", "clear-history", "git-pull", "git-repo-dir repo", "modem", "owui2pdf"):
+        for command in (
+            "agx-ai", "audioconf", "clear-history", "git-pull", "git-repo-dir repo", "modem", "monitorconf", "owui2pdf",
+            "per-user-usage", "trim-video",
+        ):
             with self.subTest(command=command):
                 result = self._run(command)
                 assert result.returncode == 1

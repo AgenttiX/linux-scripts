@@ -6,10 +6,12 @@ import sys
 import types
 
 REPO_PATH = pathlib.Path(__file__).resolve().parent.parent
+AUDIO_ZSH = REPO_PATH / "zsh" / "custom" / "audio.zsh"
 GIT_ZSH = REPO_PATH / "zsh" / "custom" / "git.zsh"
 KILL_ZSH = REPO_PATH / "zsh" / "custom" / "kill.zsh"
 SUDO_ZSH = REPO_PATH / "zsh" / "custom" / "sudo.zsh"
 UTILS_ZSH = REPO_PATH / "zsh" / "custom" / "utils.zsh"
+VIDEO_ZSH = REPO_PATH / "zsh" / "custom" / "video.zsh"
 
 
 def load_module(name: str, path: pathlib.Path) -> types.ModuleType:

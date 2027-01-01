@@ -10,6 +10,9 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
 - `agx_scripts`: Directories that contain Python scripts. This is a Python package,
   which can be built as the wheel `agx-scripts` with `uv build`.
   - `android`: Scripts for working with Android devices. Firmware flashing, backup, app installation etc.
+  - `audio`: Audio configs and scripts.
+    `python3 -m agx_scripts.audio` installs the PipeWire config for low latency audio.
+    `pipewire.py` and `pulseaudio.py` select the default audio devices.
   - `crypto`: Cryptocurrency mining
   - `drivers`: Scripts for installing and configuring drivers.
   - `dualshock`: Configures DualShock 3 and 4 controllers
@@ -23,7 +26,8 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     the Steam Frame wireless adapter are disabled, and it may not find the hidden network of the headset.
     It also disables Wi-Fi power saving for the adapter, as it can cause packet loss and stutter in the video stream.
     Run with `--status` to only print the current state.
-  - `git`: Git configs and scripts, e.g. `pull.py` for pulling all repositories in `~/Git`
+  - `git`: Git configs and scripts, e.g. `pull.py` for pulling all repositories in `~/Git`.
+    Run it with `uv run git-pull`.
   - `gpu`: Scripts for installing and fixing Nvidia CUDA, AMD ROCm and GPU firmware.
     Use `agx_scripts/sysinfo/gpu.py` for printing the details of the GPUs.
   - `gpu_passthrough`: Configures the host for passing a GPU through to a virtual machine.
@@ -37,7 +41,8 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
   - `ipmi`: Scripts for managing servers with IPMI.
     `fix_fans.py` fixes the fans ramping up and down on Supermicro motherboards.
   - `kde`: KDE Plasma configuration scripts.
-    `fix_wobbly_windows.py` disables the Wobbly Windows effect persistently.
+    `fix_wobbly_windows.py` disables the Wobbly Windows effect persistently,
+    and `monitors.py` switches the monitors between the computer and the TV.
   - `librenms`: LibreNMS configs
   - `maintenance`: General system maintenance: updates, cleaning, security scans, TRIM etc.
     Run `./agx_scripts/maintenance/__main__.py` (or `python3 -m agx_scripts.maintenance`) as a normal user.
@@ -48,7 +53,6 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
   - `media`: Scripts for downloading and processing media.
     `yt-dlp-playlist` saves the data of a playlist as text and JSON files without downloading the videos.
   - `pgp`: PGP configs and utilities, e.g. converting ASCII-armored keys to the binary format
-  - `pipewire`: PipeWire config for low latency audio
   - `pycharm`: PyCharm configuration. `python3 -m agx_scripts.pycharm` sets the JVM options of the latest PyCharm version.
     Add `--fix-ssh` to also install a desktop entry that starts PyCharm Professional with access to the SSH agent.
   - `security`: Scripts for configuring security features and erasing disks.
@@ -77,6 +81,7 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     `./agx_scripts/sysinfo/ram.py` to print the details of the RAM (add `--ecc` for the ECC errors),
     `./agx_scripts/sysinfo/iommu.py` to list the IOMMU groups and their devices,
     and `./agx_scripts/sysinfo/storage.py` to print the hdparm, SMART and RAID details of the storage devices.
+    `uv run per-user-usage` prints the CPU, RAM and GPU usage of each user.
   - `testing`: Performance and reliability testing scripts.
     Run `./agx_scripts/testing/report.py` (or `uv run -m agx_scripts.testing.report`) as a normal user to collect system information
     and the results of the Lynis and LinPEAS security scanners to `reports/report/`,
@@ -87,6 +92,8 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     `stability.py` tests the CPU and RAM, and `f3.py` tests the capacity and integrity of flash memory.
   - `thinkpad_t480`: Configuration script for the Lenovo ThinkPad T480
   - `utils`: Shared Python utilities for the scripts, e.g. `run.py` for running commands and `download.py`
+  - `video`: Scripts for processing videos.
+    `uv run trim-video` cuts a part of a video, and `uv run fix-rotation` fixes wrong rotation metadata.
   - `virtualbox`: VirtualBox maintenance scripts
   - `wacom`: Custom script for configuring Wacom tablets.
      Requires X11 and doesn't work on Wayland.

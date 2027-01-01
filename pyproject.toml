@@ -92,7 +92,11 @@ dev = [
 ]
 
 [project.scripts]
+fix-rotation = "agx_scripts.video.ffmpeg:fix_rotation_main"
+git-pull = "agx_scripts.git.pull:main"
 gpu-passthrough = "agx_scripts.gpu_passthrough.__main__:main"
+per-user-usage = "agx_scripts.sysinfo.usage:main"
+trim-video = "agx_scripts.video.ffmpeg:trim_video_main"
 yt-dlp-playlist = "agx_scripts.media.yt_dlp_playlist:main"
 
 [project.urls]

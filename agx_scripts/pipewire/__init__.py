@@ -1,1 +1,0 @@
-"""PipeWire configs and scripts."""
