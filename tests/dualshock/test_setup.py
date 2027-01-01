@@ -1,4 +1,4 @@
-"""Tests for ./agx_scripts/drivers/dualshock/setup.py."""
+"""Tests for ./agx_scripts/dualshock/setup.py."""
 
 import os
 import pathlib
@@ -7,7 +7,7 @@ import unittest
 from unittest import mock
 
 from agx_scripts.drivers import udev
-from agx_scripts.drivers.dualshock import setup
+from agx_scripts.dualshock import setup
 from agx_scripts.install import apt
 
 

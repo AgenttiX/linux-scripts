@@ -236,7 +236,7 @@ def setup_sources(info: utils.SystemInfo, assume_yes: bool = False) -> None:
     setup_claude_desktop()
 
     # Nvidia CUDA
-    utils.run([utils.REPO_DIR / "agx_scripts" / "drivers" / "setup_nvidia_repos.sh"])
+    utils.run([utils.REPO_DIR / "agx_scripts" / "gpu" / "setup_nvidia_repos.sh"])
 
     # Speedtest
     # curl -s https://packagecloud.io/install/repositories/ookla/speedtest-cli/script.deb.sh | bash

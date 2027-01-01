@@ -15,8 +15,8 @@ import pathlib
 import sys
 
 # Allow running this file directly as a script.
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent.parent))
-from agx_scripts.drivers.gpu_passthrough import setup, start, stop
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
+from agx_scripts.gpu_passthrough import setup, start, stop
 from agx_scripts.utils.misc import line_buffer_stdout
 from agx_scripts.utils.root import rerun_as_root
 

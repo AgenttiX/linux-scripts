@@ -13,7 +13,7 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
   - `crypto`: Cryptocurrency mining
   - `drivers`: Scripts for installing and configuring drivers.
     `modem.py` configures the integrated WWAN modem of ThinkPad laptops.
-    `gpu-passthrough {setup,start,stop}` configures the host for passing a GPU through to a virtual machine.
+  - `dualshock`: Configures DualShock 3 and 4 controllers
   - `floppy`: Scripts for floppy disks.
     `backup.py` creates images of floppies with ddrescue, extracts their files and lists them in `~/floppy-backup/`.
     It formats each floppy automatically, if all of its sectors were read, and otherwise asks first.
@@ -25,6 +25,10 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     It also disables Wi-Fi power saving for the adapter, as it can cause packet loss and stutter in the video stream.
     Run with `--status` to only print the current state.
   - `git`: Git configs and scripts, e.g. `pull.py` for pulling all repositories in `~/Git`
+  - `gpu`: Scripts for installing and fixing Nvidia CUDA, AMD ROCm and GPU firmware.
+    Use `agx_scripts/sysinfo/gpu.py` for printing the details of the GPUs.
+  - `gpu_passthrough`: Configures the host for passing a GPU through to a virtual machine.
+    Run with `uv run gpu-passthrough {setup,start,stop}`.
   - `images`: Scripts for converting images
   - `install`: Software installation for Ubuntu-based systems. Includes also Flatpak, Snap and asdf.
     Run `./agx_scripts/install/install.py` (or `python3 -m agx_scripts.install`) as a normal user.
@@ -43,6 +47,7 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
   - `media`: Scripts for downloading and processing media.
     `yt-dlp-playlist` saves the data of a playlist as text and JSON files without downloading the videos.
   - `pgp`: PGP configs and utilities, e.g. converting ASCII-armored keys to the binary format
+  - `pipewire`: PipeWire config for low latency audio
   - `pycharm`: PyCharm configs
   - `security`: Scripts for configuring security features and erasing disks.
     `erase_and_check_hdd.py`, `erase_and_check_usb.py`, `erase_nvme_ssd.py` and `erase_sata_ssd.py`
@@ -60,7 +65,8 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     Add `--json` for JSON output and a file name to save it.
     Run with sudo to get the RAM details that are not available without root access.
     `agx_scripts/sysinfo/dump.py` saves the raw output of various system information tools for `agx_scripts/testing/report.py`.
-    Run `./agx_scripts/sysinfo/iommu.py` to list the IOMMU groups and their devices,
+    Run `./agx_scripts/sysinfo/gpu.py` to print the details of the GPUs and monitors,
+    `./agx_scripts/sysinfo/iommu.py` to list the IOMMU groups and their devices,
     and `./agx_scripts/sysinfo/storage.py` to print the hdparm, SMART and RAID details of the storage devices.
   - `testing`: Performance and reliability testing scripts.
     Run `./agx_scripts/testing/report.py` (or `uv run -m agx_scripts.testing.report`) as a normal user to collect system information
@@ -79,6 +85,7 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     `set_regdomain.py` sets the regulatory domain, as some adapters have most of their 5 and 6 GHz channels restricted without it.
     `disable_powersave.py` disables power saving for the given interfaces, as Ubuntu enables it by default.
     Run with `--status` to only print the regulatory domains and the channel availability, or the power saving state.
+  - `x11`: X.Org configs. Run `python3 -m agx_scripts.x11` as root to install them.
 - `backup`: Backup scripts
 - `games`: Scripts for installing and configuring games and emulators
 - `i3`: i3 window manager configs

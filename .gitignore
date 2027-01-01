@@ -49,7 +49,7 @@ agx_scripts/crypto/PhoenixMiner_*
 agx_scripts/crypto/SRBMiner-*
 agx_scripts/crypto/teamredminer
 agx_scripts/crypto/teamredminer-v*
-agx_scripts/drivers/backup
+agx_scripts/gpu/backup
 games/pcsx2/bios
 games/pcsx2/memcards
 games/rpcs3/captures

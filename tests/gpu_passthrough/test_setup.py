@@ -1,4 +1,4 @@
-"""Tests for ./agx_scripts/drivers/gpu_passthrough/setup.py."""
+"""Tests for ./agx_scripts/gpu_passthrough/setup.py."""
 
 import os
 import unittest
@@ -7,7 +7,7 @@ from unittest import mock
 import pytest
 
 from agx_scripts.drivers import udev
-from agx_scripts.drivers.gpu_passthrough import setup, utils
+from agx_scripts.gpu_passthrough import setup, utils
 
 
 class GpuPassthroughSetupTestCase(unittest.TestCase):

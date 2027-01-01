@@ -1,10 +1,14 @@
 """Tests for ./agx_scripts/sysinfo/gpu.py."""
 
+import contextlib
+import dataclasses
+import io
 import pathlib
+import typing as tp
 import unittest
 from unittest import mock
 
-from agx_scripts.sysinfo import gpu
+from agx_scripts.sysinfo import gpu, models
 
 
 class TestGPU(unittest.TestCase):
@@ -25,6 +29,38 @@ class TestGPU(unittest.TestCase):
         assert gpu.nvidia_vram_type("NVIDIA RTX A4000") == "GDDR6 (inferred from the model)"
         assert gpu.nvidia_vram_type("NVIDIA GeForce RTX 5090") == "GDDR7 (inferred from the model)"
         assert gpu.nvidia_vram_type("Unknown GPU") is None
+
+
+class TestMain(unittest.TestCase):
+    """Tests for printing the information."""
+
+    def test_main(self) -> None:
+        """The GPUs, displays and notes are printed, also when some of the tools are not available."""
+        outputs = {
+            "glxinfo": "name of display: :0\nserver glx vendor string: SGI\nOpenGL vendor string: AMD\n",
+            "lspci": "01:00.0 VGA compatible controller: Test\n\tKernel modules: amdgpu\n",
+        }
+
+        def get_gpus(_: list[str] | None, notes: list[str]) -> list[models.GPUInfo]:
+            notes.append("Test note")
+            fields: dict[str, tp.Any] = {field.name: None for field in dataclasses.fields(models.GPUInfo)}
+            fields.update(name="Test GPU", pci_address="0000:01:00.0")
+            return [models.GPUInfo(**fields)]
+
+        with (
+            contextlib.redirect_stdout(io.StringIO()) as stdout,
+            mock.patch.object(gpu, "get_gpus", side_effect=get_gpus),
+            mock.patch.object(gpu, "get_kernel_log", return_value=None),
+            mock.patch.object(gpu, "run_cmd", side_effect=lambda command: outputs.get(command[0])),
+        ):
+            gpu.main([])
+        text = stdout.getvalue()
+        assert "Test GPU:\n" in text
+        assert "  Kernel modules: amdgpu\n" in text
+        assert "server glx vendor string: SGI\nOpenGL vendor string: AMD\n" in text
+        assert "name of display" not in text
+        assert "\nActive monitors\nNot available\n" in text
+        assert text.endswith("- Test note\n")
 
 
 class TestGPUUnlock(unittest.TestCase):

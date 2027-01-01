@@ -4,7 +4,7 @@ Based on the script by Joona Halonen
 https://github.com/JoonaHa/Single-GPU-VFIO-Win10/blob/main/hooks/win10-vfio/prepare/begin/start.sh
 """
 
-from agx_scripts.drivers.gpu_passthrough import utils
+from agx_scripts.gpu_passthrough import utils
 from agx_scripts.utils.root import require_root
 from agx_scripts.utils.run import run
 

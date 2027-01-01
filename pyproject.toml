@@ -92,7 +92,7 @@ dev = [
 ]
 
 [project.scripts]
-gpu-passthrough = "agx_scripts.drivers.gpu_passthrough.__main__:main"
+gpu-passthrough = "agx_scripts.gpu_passthrough.__main__:main"
 yt-dlp-playlist = "agx_scripts.media.yt_dlp_playlist:main"
 
 [project.urls]
@@ -208,7 +208,7 @@ source-exclude = [
     "/agx_scripts/crypto/SRBMiner-*",
     "/agx_scripts/crypto/teamredminer",
     "/agx_scripts/crypto/teamredminer-v*",
-    "/agx_scripts/drivers/backup",
+    "/agx_scripts/gpu/backup",
     "/agx_scripts/git/config_private",
     "keys",
     "logs",

@@ -1,11 +1,22 @@
-"""GPU information."""
+#!/usr/bin/env python3
+"""Print the details of the GPUs, the OpenGL implementation and the X11 monitors.
+
+Usage: ``./agx_scripts/sysinfo/gpu.py``, or ``python3 -m agx_scripts.sysinfo.gpu`` in the repository directory.
+"""
 
 from __future__ import annotations
 
+import argparse
+from collections.abc import Sequence
+import dataclasses
 from pathlib import Path
 import platform
 import re
 import shutil
+import sys
+
+# Allow running this file directly as a script.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from agx_scripts.sysinfo.common import driver_name
 from agx_scripts.sysinfo.gpu_tools import (
@@ -17,6 +28,7 @@ from agx_scripts.sysinfo.gpu_tools import (
     vulkan_driver,
 )
 from agx_scripts.sysinfo.models import GPUInfo
+from agx_scripts.sysinfo.output import format_text_value
 from agx_scripts.sysinfo.pci import PCI_ADDRESS, parse_lspci, split_pci_name
 from agx_scripts.sysinfo.pcie import pcie_link
 from agx_scripts.utils.read import parse_int, read_int, read_text
@@ -124,6 +136,33 @@ def check_gpu_unlock(pci_address: str, kernel_log: list[str] | None) -> str:
     if module_loaded:
         return "no: the gpu_unlock module is loaded, but there is no unlock message for this GPU"
     return "no (the gpu_unlock module is not loaded)"
+
+
+def format_gpu(gpu: GPUInfo) -> str:
+    """Format the details of a GPU, including its kernel modules.
+
+    :param gpu: GPU information
+    :return: text output
+    """
+    lines = [f"{gpu.name}:", *format_text_value(dataclasses.asdict(gpu), 1)]
+    if gpu.pci_address:
+        lspci = run_cmd(["lspci", "-k", "-s", gpu.pci_address]) or ""
+        lines.extend(f"  {line.strip()}" for line in lspci.splitlines())
+    return "\n".join(lines)
+
+
+def get_display_info() -> dict[str, str]:
+    """Get information about the OpenGL implementation and the X11 monitors.
+
+    :return: section titles and contents. The contents are empty if the information is not available.
+    """
+    glxinfo = run_cmd(["glxinfo"]) or ""
+    return {
+        "Current OpenGL implementation": "\n".join(line for line in glxinfo.splitlines() if "vendor" in line.lower()),
+        "Providers": (run_cmd(["xrandr", "--listproviders"]) or "").rstrip(),
+        "Monitors": (run_cmd(["xrandr", "--listmonitors"]) or "").rstrip(),
+        "Active monitors": (run_cmd(["xrandr", "--listactivemonitors"]) or "").rstrip(),
+    }
 
 
 def get_gpus(kernel_log: list[str] | None, notes: list[str]) -> list[GPUInfo]:  # noqa: PLR0912, PLR0915
@@ -309,3 +348,26 @@ def soc_gpu_driver() -> str | None:
         if not PCI_ADDRESS.match(dev.name):
             return driver_name(dev)
     return None
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    """Print the information.
+
+    :param argv: command-line arguments, defaults to ``sys.argv[1:]``
+    """
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.parse_args(argv)
+    notes: list[str] = []
+    gpus = get_gpus(get_kernel_log(), notes)
+    print("GPU devices")
+    print("\n\n".join(format_gpu(gpu) for gpu in gpus) or "No GPUs were found.")
+    for title, text in get_display_info().items():
+        print(f"\n{title}")
+        print(text or "Not available")
+    if notes:
+        print("\nNotes")
+        print("\n".join(f"- {note}" for note in notes))
+
+
+if __name__ == "__main__":
+    main()

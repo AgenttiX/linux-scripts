@@ -1,4 +1,4 @@
-"""Tests for ./agx_scripts/drivers/gpu_passthrough/__main__.py, start.py and stop.py."""
+"""Tests for ./agx_scripts/gpu_passthrough/__main__.py, start.py and stop.py."""
 
 import contextlib
 import io
@@ -8,8 +8,8 @@ from unittest import mock
 
 import pytest
 
-from agx_scripts.drivers.gpu_passthrough import __main__ as gpu_main
-from agx_scripts.drivers.gpu_passthrough import start, stop, utils
+from agx_scripts.gpu_passthrough import __main__ as gpu_main
+from agx_scripts.gpu_passthrough import start, stop, utils
 
 
 class GpuPassthroughMainTestCase(unittest.TestCase):

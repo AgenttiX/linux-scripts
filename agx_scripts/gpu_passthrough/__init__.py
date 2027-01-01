@@ -8,6 +8,6 @@ The PCIe addresses, CPU cores and the amount of memory are configured in ``utils
 The PCIe addresses are also in ``40-passthrough.rules``.
 
 Run with ``gpu-passthrough {setup,start,stop}``
-or ``python3 -m agx_scripts.drivers.gpu_passthrough {setup,start,stop}``.
+or ``python3 -m agx_scripts.gpu_passthrough {setup,start,stop}``.
 See ``README.md`` for setting up the virtual machine.
 """

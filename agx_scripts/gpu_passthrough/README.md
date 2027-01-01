@@ -92,7 +92,7 @@ Then run these in the repository directory. They ask for the sudo password if ne
   reserves the huge pages, sets the CPU governor, detaches the PCIe devices and isolates the pinned CPU cores.
 - `uv run gpu-passthrough stop` reverts these after the VM has been stopped.
 
-`./agx_scripts/drivers/gpu_passthrough/__main__.py` works as well, and does not require uv.
+`./agx_scripts/gpu_passthrough/__main__.py` works as well, and does not require uv.
 
 ### Issues
 Nvidia dmesg spam

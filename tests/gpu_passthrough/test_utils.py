@@ -1,4 +1,4 @@
-"""Tests for ./agx_scripts/drivers/gpu_passthrough/utils.py."""
+"""Tests for ./agx_scripts/gpu_passthrough/utils.py."""
 
 import contextlib
 import io
@@ -9,7 +9,7 @@ from unittest import mock
 
 import pytest
 
-from agx_scripts.drivers.gpu_passthrough import utils
+from agx_scripts.gpu_passthrough import utils
 
 MEMINFO = "MemTotal:       131072000 kB\nHugepagesize:       2048 kB\nHugetlb:               0 kB\n"
 

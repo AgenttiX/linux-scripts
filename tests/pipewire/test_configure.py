@@ -1,4 +1,4 @@
-"""Tests for ./agx_scripts/drivers/pipewire/configure.py."""
+"""Tests for ./agx_scripts/pipewire/configure.py."""
 
 import os
 import pathlib
@@ -8,7 +8,7 @@ from unittest import mock
 
 import pytest
 
-from agx_scripts.drivers.pipewire import configure
+from agx_scripts.pipewire import configure
 
 
 class ConfigurePipewireTestCase(unittest.TestCase):
