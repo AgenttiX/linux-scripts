@@ -92,8 +92,6 @@ opentabletdriver/settings.json
 physics/csc/config.sh
 physics/kale/config.sh
 pythia8*
-samba/cepces
-samba/sscep
 agx_scripts/ssh/sga_linux_amd64
 agx_scripts/testing/geekbench/Geekbench*
 agx_scripts/testing/linpeas.sh

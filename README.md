@@ -55,6 +55,10 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
   - `pgp`: PGP configs and utilities, e.g. converting ASCII-armored keys to the binary format
   - `pycharm`: PyCharm configuration. `python3 -m agx_scripts.pycharm` sets the JVM options of the latest PyCharm version.
     Add `--fix-ssh` to also install a desktop entry that starts PyCharm Professional with access to the SSH agent.
+  - `samba`: Scripts for configuring a Samba Active Directory domain member.
+    `configure.py REPO` installs Samba with the configs in `../REPO/samba/`, `configure_pki.py` configures
+    certificate enrollment from AD CS, and `fix.py` updates the group policies and shows the current configs.
+    Run these with sudo. `list_user_email_addresses.py` lists the email addresses of the users who have logged in with SSH.
   - `security`: Scripts for configuring security features and erasing disks.
     `erase_and_check_hdd.py`, `erase_and_check_usb.py`, `erase_nvme_ssd.py` and `erase_sata_ssd.py`
     erase disks of the respective types. They refuse to erase disks that are in use, and ask for a confirmation.
@@ -114,7 +118,6 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
 - `opentabletdriver`: Graphics tablet driver configs
 - `physics`: Scripts for installing and configuring various software for physics research
 - `proxmox`: Proxmox hypervisor configs
-- `samba`: Scripts for configuring a Samba Active Directory domain member
 - `tests`: Unit tests for the scripts in this repository
 - `tmux`: tmux terminal multiplexer configs
 - `usbip`: USB/IP configs for passing USB devices over IP
