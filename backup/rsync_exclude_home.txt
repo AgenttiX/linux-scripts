@@ -1,4 +1,5 @@
 **/.mypy_cache
+**/.venv
 **/__pycache__
 **/dhparam.pem
 **/htmlcov
