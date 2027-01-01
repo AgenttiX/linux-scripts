@@ -20,7 +20,7 @@ import sys
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 from agx_scripts.install import apt
-from agx_scripts.sysinfo.memory import read_meminfo
+from agx_scripts.sysinfo.ram import read_meminfo
 from agx_scripts.utils.misc import line_buffer_stdout, print_info
 from agx_scripts.utils.root import alert_if_root
 from agx_scripts.utils.run import run_interactive

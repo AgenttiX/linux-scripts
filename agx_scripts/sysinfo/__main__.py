@@ -23,10 +23,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from agx_scripts.sysinfo.cpu import get_cpu_info
 from agx_scripts.sysinfo.gpu import get_gpus, get_kernel_log
-from agx_scripts.sysinfo.memory import get_memory_info
 from agx_scripts.sysinfo.models import SystemInfo
 from agx_scripts.sysinfo.npu import get_npus
 from agx_scripts.sysinfo.output import format_text
+from agx_scripts.sysinfo.ram import get_memory_info
 from agx_scripts.sysinfo.system import get_board_info, get_os_info, get_software_info
 
 

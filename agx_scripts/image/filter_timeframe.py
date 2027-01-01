@@ -9,7 +9,7 @@ import exif
 
 # Allow running this file directly as a script.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
-from agx_scripts.images.utils import get_timestamp
+from agx_scripts.image.utils import get_timestamp
 from agx_scripts.utils.files import find_files_recursive
 
 

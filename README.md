@@ -12,7 +12,6 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
   - `android`: Scripts for working with Android devices. Firmware flashing, backup, app installation etc.
   - `crypto`: Cryptocurrency mining
   - `drivers`: Scripts for installing and configuring drivers.
-    `modem.py` configures the integrated WWAN modem of ThinkPad laptops.
   - `dualshock`: Configures DualShock 3 and 4 controllers
   - `floppy`: Scripts for floppy disks.
     `backup.py` creates images of floppies with ddrescue, extracts their files and lists them in `~/floppy-backup/`.
@@ -29,12 +28,14 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     Use `agx_scripts/sysinfo/gpu.py` for printing the details of the GPUs.
   - `gpu_passthrough`: Configures the host for passing a GPU through to a virtual machine.
     Run with `uv run gpu-passthrough {setup,start,stop}`.
-  - `images`: Scripts for converting images
+  - `image`: Scripts for converting and renaming images
   - `install`: Software installation for Ubuntu-based systems. Includes also Flatpak, Snap and asdf.
     Run `./agx_scripts/install/install.py` (or `python3 -m agx_scripts.install`) as a normal user.
     It runs `./agx_scripts/install/install_sudo.py` with sudo.
     Add `--sources` to configure the apt repositories as well, e.g. on the first run.
     `fix_ubuntu_firefox.sh` replaces the Firefox snap with the package from the Mozilla PPA.
+  - `ipmi`: Scripts for managing servers with IPMI.
+    `fix_fans.py` fixes the fans ramping up and down on Supermicro motherboards.
   - `kde`: KDE Plasma configuration scripts.
     `fix_wobbly_windows.py` disables the Wobbly Windows effect persistently.
   - `librenms`: LibreNMS configs
@@ -66,6 +67,7 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     Run with sudo to get the RAM details that are not available without root access.
     `agx_scripts/sysinfo/dump.py` saves the raw output of various system information tools for `agx_scripts/testing/report.py`.
     Run `./agx_scripts/sysinfo/gpu.py` to print the details of the GPUs and monitors,
+    `./agx_scripts/sysinfo/ram.py` to print the details of the RAM (add `--ecc` for the ECC errors),
     `./agx_scripts/sysinfo/iommu.py` to list the IOMMU groups and their devices,
     and `./agx_scripts/sysinfo/storage.py` to print the hdparm, SMART and RAID details of the storage devices.
   - `testing`: Performance and reliability testing scripts.
@@ -76,6 +78,7 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     Run `./agx_scripts/testing/security.py` to run only the security scanners.
     `perftest.py` runs performance benchmarks, `disks.py` starts long SMART tests on all storage devices,
     `stability.py` tests the CPU and RAM, and `f3.py` tests the capacity and integrity of flash memory.
+  - `thinkpad_t480`: Configuration script for the Lenovo ThinkPad T480
   - `utils`: Shared Python utilities for the scripts, e.g. `run.py` for running commands and `download.py`
   - `virtualbox`: VirtualBox maintenance scripts
   - `wacom`: Custom script for configuring Wacom tablets.
@@ -85,6 +88,7 @@ For my Linux instructions, please see my website at [agx.fi](https://agx.fi/).
     `set_regdomain.py` sets the regulatory domain, as some adapters have most of their 5 and 6 GHz channels restricted without it.
     `disable_powersave.py` disables power saving for the given interfaces, as Ubuntu enables it by default.
     Run with `--status` to only print the regulatory domains and the channel availability, or the power saving state.
+  - `wwan`: Configures the integrated WWAN modem of ThinkPad laptops. Run with `python3 -m agx_scripts.wwan`.
   - `x11`: X.Org configs. Run `python3 -m agx_scripts.x11` as root to install them.
 - `backup`: Backup scripts
 - `games`: Scripts for installing and configuring games and emulators

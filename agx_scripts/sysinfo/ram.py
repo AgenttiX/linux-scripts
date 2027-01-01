@@ -1,16 +1,36 @@
-"""RAM information."""
+#!/usr/bin/env python3
+"""Print the details of the RAM, and optionally its ECC errors.
+
+The ECC errors are read with rasdaemon, which is installed if necessary.
+https://www.setphaserstostun.org/posts/monitoring-ecc-memory-on-linux-with-rasdaemon/
+
+To identify which DIMM slot corresponds to which EDAC path, boot the computer with only one DIMM inserted,
+write down the name of its slot, and then print the paths with ``--ecc``.
+
+Usage: ``./agx_scripts/sysinfo/ram.py [--ecc]``, or ``python3 -m agx_scripts.sysinfo.ram [--ecc]``
+in the repository directory.
+"""
 
 from __future__ import annotations
 
+import argparse
 from collections.abc import Sequence
+import dataclasses
 import os
 from pathlib import Path
 import re
+import sys
 
+# Allow running this file directly as a script.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+
+from agx_scripts.install import apt
 from agx_scripts.sysinfo.common import dmi_value
 from agx_scripts.sysinfo.models import MemoryInfo, MemoryModule
+from agx_scripts.sysinfo.output import format_text_value
+from agx_scripts.utils.misc import command_exists
 from agx_scripts.utils.read import parse_int, read_text
-from agx_scripts.utils.run import run_cmd
+from agx_scripts.utils.run import run, run_cmd
 from agx_scripts.utils.size import format_bytes, parse_size
 
 
@@ -278,6 +298,20 @@ def memory_type(modules: Sequence[MemoryModule]) -> str | None:
     return ", ".join(f"{t}{suffix}" if t.startswith("DDR") else t for t in types)
 
 
+def print_ecc_errors() -> None:
+    """Print the DIMM labels and ECC error counts with rasdaemon. Uses sudo if not already root.
+
+    Rasdaemon is installed and enabled if it's not available.
+
+    :raises SystemExit: if rasdaemon could not be installed
+    """
+    if not command_exists("ras-mc-ctl"):
+        apt.ensure_command("ras-mc-ctl", package="rasdaemon")
+        run(["systemctl", "enable", "--now", "rasdaemon"], sudo=True)
+    run(["ras-mc-ctl", "--print-labels"], sudo=True)
+    run(["ras-mc-ctl", "--error-count"], sudo=True)
+
+
 def read_meminfo() -> dict[str, int]:
     """Read the memory usage from /proc/meminfo.
 
@@ -285,3 +319,27 @@ def read_meminfo() -> dict[str, int]:
     """
     matches = re.findall(r"^(\S+):\s+(\d+) kB$", read_text("/proc/meminfo") or "", re.MULTILINE)
     return {name: int(value) * 1024 for name, value in matches}
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    """Print the information.
+
+    :param argv: command-line arguments, defaults to ``sys.argv[1:]``
+    """
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument(
+        "--ecc", action="store_true",
+        help="Print also the DIMM labels and ECC error counts. Uses sudo, and installs rasdaemon if necessary.")
+    args = parser.parse_args(argv)
+    notes: list[str] = []
+    print("RAM")
+    print("\n".join(format_text_value(dataclasses.asdict(get_memory_info(notes)), 1)))
+    for note in notes:
+        print(f"Note: {note}")
+    if args.ecc:
+        print("\nECC errors")
+        print_ecc_errors()
+
+
+if __name__ == "__main__":
+    main()
