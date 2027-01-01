@@ -31,9 +31,9 @@ import time
 REPO_DIR: str = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, REPO_DIR)
 
-from agx_scripts.sysinfo.x11 import get_display_info, set_x11_environment_variables  # noqa: E402
 from agx_scripts.utils.root import alert_if_root  # noqa: E402
 from agx_scripts.utils.run import run  # noqa: E402
+from agx_scripts.x11.utils import get_display_info, set_x11_environment_variables  # noqa: E402
 
 XSETWACOM: str = "/usr/bin/xsetwacom"
 
