@@ -64,6 +64,8 @@ Here is some additional information on the directories:
   Import the modules with their full names, e.g. `from agx_scripts.utils.run import run`.
   It can be built as the wheel `agx-scripts` with `uv build`. The build does not read `.gitignore`,
   so when ignoring local files in `agx_scripts/`, add them to `source-exclude` in `pyproject.toml` as well.
+  For a directory, add both the directory and its contents, e.g. `/agx_scripts/foo` and `/agx_scripts/foo/**`,
+  since otherwise `uv build --wheel` includes the contents. Check the result with `uv build --wheel --list`.
 - `agx_scripts/startup/`: If you need to run programs or scripts at computer startup, include them in these scripts.
 
 ## Related repositories
