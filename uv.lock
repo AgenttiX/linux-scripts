@@ -902,11 +902,11 @@ wheels = [
 
 [[package]]
 name = "types-python-xlib"
-version = "0.33.0.20261206"
+version = "0.33.0.20261229"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/bc/45/587ec2376970a4c944cf45339cb30c23d3a0ddd1e04974dc02e0ec96f70f/types_python_xlib-0.33.0.20261206.tar.gz", hash = "sha256:dc317aea71b26972bb8dba18eb1fe2e2c4ce09ea679ff0909ed5b074d9393103", size = 55607, upload-time = "2026-12-06T09:36:03.633Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/29/e0/ee1f8bc19a1117f729d58fbd72c109afd0c03ce08b361dab8c5939f65d73/types_python_xlib-0.33.0.20261229.tar.gz", hash = "sha256:de1ee4b26de885f05785651eac26c4273d995bbce97c0736d70c8f91b7f5d556", size = 55665, upload-time = "2026-12-29T08:54:39.145Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ac/1d/6318e92d9d48f72f7efdbc39ee0c507887b1d41511106efd3c58522e3df4/types_python_xlib-0.33.0.20261206-py3-none-any.whl", hash = "sha256:eff28428cd8679965ecbe995f373a68099bb21f4dd668e58436885903f9fdc25", size = 67702, upload-time = "2026-12-06T09:36:02.872Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/6d/d84282a4cfdee409ebe78c44923f21e2291c8771d6cc0560b613ab9f1904/types_python_xlib-0.33.0.20261229-py3-none-any.whl", hash = "sha256:e9a9a8a40d4575effb72cb6a247dbbabbff0e50833ec1aec83f8ff59a3716dce", size = 67681, upload-time = "2026-12-29T08:54:38.33Z" },
 ]
 
 [[package]]
